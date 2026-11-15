@@ -1,0 +1,11 @@
+namespace Nutri.Api.Repositories;
+
+public record FoodDto(string Id, string Name, double CaloriesPer100g);
+public record RecommendationDto(string Name, double Score);
+
+public interface IFoodRepository
+{
+    Task<List<FoodDto>> SearchAsync(string query);
+    Task<List<RecommendationDto>> GetRecommendationsAsync(string userId);
+    Task<List<RecommendationDto>> GetAlternativesAsync(string userId, string foodId);
+}
