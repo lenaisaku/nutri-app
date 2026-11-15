@@ -57,9 +57,9 @@
   padding: 48px;
   color: #fff;
   background:
-    linear-gradient(to top, rgba(59, 20, 88, 0.85), rgba(59, 20, 88, 0.1) 70%),
-    url('/hero.jpg') center / cover no-repeat,
-    linear-gradient(135deg, #9456c4, #4c1d6e);
+    linear-gradient(to top, #CA143C, rgba(59, 20, 88, 0.1) 70%),
+    url('/src/assets/o1.jpg') center / cover no-repeat,
+    linear-gradient(135deg, #CA143C, #900c29);
 }
 .auth__hero-content { max-width: 440px; display: grid; gap: 16px; }
 .auth__hero h2 { font-size: 2.2rem; line-height: 1.2; }
