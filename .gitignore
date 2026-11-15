@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+appsettings.*.local.json
+
+bin/
+obj/
+*.user
+.vs/
+
+node_modules/
+dist/
+
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
