@@ -1,0 +1,72 @@
+.auth {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 100vh;
+}
+
+.auth__panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+  background: #fff;
+}
+.auth__box { width: 100%; max-width: 380px; }
+.auth__title { margin-top: 32px; font-size: 1.8rem; }
+.auth__subtitle { margin: 6px 0 24px; color: var(--muted); }
+
+.auth__form { display: grid; gap: 16px; }
+
+.field { display: grid; gap: 6px; font-size: 0.9rem; font-weight: 500; }
+.field input {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.field input:focus {
+  border-color: var(--green-600);
+  box-shadow: 0 0 0 3px rgba(219, 39, 119, 0.15);
+}
+
+.auth__error {
+  background: #fef2f2;
+  color: #b91c1c;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+
+.auth__switch { margin-top: 20px; color: var(--muted); font-size: 0.9rem; }
+.link {
+  background: none;
+  border: none;
+  color: var(--green-600);
+  font-weight: 600;
+  cursor: pointer;
+}
+.link:hover { text-decoration: underline; }
+
+.btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.auth__hero {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  padding: 48px;
+  color: #fff;
+  background:
+    linear-gradient(to top, rgba(0, 0, 0, 0.65), rgba(0, 0, 0, 0.15)),
+    url('/hero.jpg') center / cover no-repeat,
+    linear-gradient(135deg, #db2777, #831843);
+}
+.auth__hero-content { max-width: 440px; display: grid; gap: 16px; }
+.auth__hero h2 { font-size: 2.2rem; line-height: 1.2; }
+.auth__hero p { opacity: 0.9; }
+
+/* Telefon: bez slike */
+@media (max-width: 800px) {
+  .auth { grid-template-columns: 1fr; }
+  .auth__hero { display: none; }
+}
