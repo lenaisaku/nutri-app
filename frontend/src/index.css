@@ -1,11 +1,11 @@
 :root {
---green-600: #ec4899;
---green-700: #db2777;
---green-50: #fdf2f8;
+--green-600: #9456c4;
+--green-700: #7c3fae;
+--green-50: #f6effb;
   --text: #1f2937;
   --muted: #6b7280;
-  --bg: #fdf7fa;
---border: #f3e1ea;
+--bg: #faf7fd;
+--border: #eadff5;
   --radius: 12px;
   --shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
 }
