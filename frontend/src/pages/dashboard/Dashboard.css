@@ -1,0 +1,18 @@
+.dash__section { margin-bottom: 24px; }
+.dash__text { margin-bottom: 16px; }
+.dash__btn { display: inline-block; text-decoration: none; }
+
+.stat { display: grid; gap: 6px; }
+.stat__label { color: var(--muted); font-size: 0.9rem; }
+.stat__value { font-size: 1.8rem; font-weight: 700; color: var(--green-600); }
+.stat__value small { font-size: 0.9rem; color: var(--muted); font-weight: 500; }
+
+.list { list-style: none; display: grid; gap: 4px; }
+.list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+.list li:last-child { border-bottom: none; }

@@ -17,8 +17,8 @@ services:
     image: neo4j:5-community
     container_name: nutri-neo4j
     ports:
-      - "7474:7474"   
-      - "7687:7687"   
+      - "7474:7474"
+      - "7687:7687"
     environment:
       NEO4J_AUTH: ${NEO4J_USER}/${NEO4J_PASSWORD}
     volumes:
@@ -28,6 +28,13 @@ services:
       interval: 10s
       timeout: 5s
       retries: 10
+
+  mailpit:
+    image: axllent/mailpit
+    container_name: nutri-mailpit
+    ports:
+      - "8025:8025"
+      - "1025:1025"
 
 volumes:
   redis_data:

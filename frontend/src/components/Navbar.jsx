@@ -1,0 +1,54 @@
+import { useEffect, useRef, useState } from 'react'
+import { Link, NavLink } from 'react-router-dom'
+import { useAuth } from '../auth/AuthContext'
+import { ROLE_LABELS, STAFF_ROLES } from '../constants'
+import Logo from './Logo'
+import Avatar from './Avatar'
+import './Navbar.css'
+
+export default function Navbar() {
+  const { user, logout } = useAuth()
+  const [open, setOpen] = useState(false)
+  const ref = useRef(null)
+
+  useEffect(() => {
+    const close = e => { if (ref.current && !ref.current.contains(e.target)) setOpen(false) }
+    document.addEventListener('mousedown', close)
+    return () => document.removeEventListener('mousedown', close)
+  }, [])
+
+  const isStaff = STAFF_ROLES.includes(user.role)
+
+  return (
+    <header className="navbar">
+      <div className="navbar__left">
+        <Link to="/"><Logo /></Link>
+        <nav className="navbar__links">
+          <NavLink to="/" end>Početna</NavLink>
+          {isStaff && <NavLink to="/foods">Namirnice</NavLink>}
+          {user.role === 'Admin' && <NavLink to="/users">Korisnici</NavLink>}
+        </nav>
+      </div>
+
+      <div className="navbar__profile" ref={ref}>
+        <button className="navbar__trigger" onClick={() => setOpen(o => !o)}>
+          <Avatar user={user} />
+          <span className="navbar__name">{user.name}</span>
+          <span className="navbar__caret">▾</span>
+        </button>
+
+        {open && (
+          <div className="dropdown">
+            <div className="dropdown__head">
+              <strong>{user.name}</strong>
+              <span>{user.email}</span>
+              <span className="badge">{ROLE_LABELS[user.role]}</span>
+            </div>
+            <Link to="/profile" onClick={() => setOpen(false)}>Podešavanje profila</Link>
+            <button onClick={logout}>Odjava</button>
+          </div>
+        )}
+      </div>
+    </header>
+  )
+}

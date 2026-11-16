@@ -1,4 +1,5 @@
 using Neo4j.Driver;
+using Nutri.Api.Dtos;
 using Nutri.Api.Models;
 
 namespace Nutri.Api.Repositories;
@@ -8,34 +9,151 @@ public class UserRepository : IUserRepository
     private readonly IDriver _driver;
     public UserRepository(IDriver driver) => _driver = driver;
 
-    private const string ReturnFields =
-        "RETURN u.id AS id, u.email AS email, u.name AS name, u.passwordHash AS passwordHash";
+    public async Task<User?> GetByIdAsync(string id) =>
+        (await Query("MATCH (u:User {id:$id}) RETURN u", new { id })).FirstOrDefault();
 
-    public Task<User?> GetByIdAsync(string id) =>
-        QuerySingle($"MATCH (u:User {{id:$id}}) {ReturnFields}", new { id });
+    public async Task<User?> GetByEmailAsync(string email) =>
+        (await Query("MATCH (u:User {email:$email}) RETURN u", new { email })).FirstOrDefault();
 
-    public Task<User?> GetByEmailAsync(string email) =>
-        QuerySingle($"MATCH (u:User {{email:$email}}) {ReturnFields}", new { email });
+    public Task<List<User>> GetAllAsync() =>
+        Query("MATCH (u:User) RETURN u ORDER BY u.name", new { });
 
     public async Task CreateAsync(User user)
     {
         await using var session = _driver.AsyncSession();
         await session.ExecuteWriteAsync(tx => tx.RunAsync(
-            "CREATE (u:User {id:$Id, email:$Email, name:$Name, passwordHash:$PasswordHash, createdAt:datetime()})",
-            new { user.Id, user.Email, user.Name, user.PasswordHash }));
+     @"CREATE (u:User {id:$Id, email:$Email, name:$Name, passwordHash:$PasswordHash,
+                      role:$Role, credentials:$Credentials, createdAt:datetime()})",
+     new { user.Id, user.Email, user.Name, user.PasswordHash, user.Role, user.Credentials }));
     }
 
-    private async Task<User?> QuerySingle(string cypher, object parameters)
+    public async Task UpdateProfileAsync(string id, UpdateProfileDto dto)
+    {
+        await using var session = _driver.AsyncSession();
+        await session.ExecuteWriteAsync(tx => tx.RunAsync(
+            @"MATCH (u:User {id:$id})
+              SET u.name = $Name, u.heightCm = $HeightCm, u.weightKg = $WeightKg,
+                  u.birthYear = $BirthYear, u.gender = $Gender,
+                  u.activityLevel = $ActivityLevel, u.dailyCalorieGoal = $DailyCalorieGoal",
+            new
+            {
+                id,
+                dto.Name,
+                dto.HeightCm,
+                dto.WeightKg,
+                dto.BirthYear,
+                dto.Gender,
+                dto.ActivityLevel,
+                dto.DailyCalorieGoal
+            }));
+    }
+
+    public async Task SetAvatarAsync(string id, string url)
+    {
+        await using var session = _driver.AsyncSession();
+        await session.ExecuteWriteAsync(tx => tx.RunAsync(
+            "MATCH (u:User {id:$id}) SET u.avatarUrl = $url", new { id, url }));
+    }
+
+    public async Task SetRoleAsync(string id, string role)
+    {
+        await using var session = _driver.AsyncSession();
+        await session.ExecuteWriteAsync(tx => tx.RunAsync(
+            "MATCH (u:User {id:$id}) SET u.role = $role", new { id, role }));
+    }
+
+    public async Task<CountsDto> GetCountsAsync()
+    {
+        await using var session = _driver.AsyncSession();
+        return await session.ExecuteReadAsync(async tx =>
+        {
+            var cursor = await tx.RunAsync(
+                "RETURN COUNT { MATCH (u:User) } AS users, COUNT { MATCH (f:Food) } AS foods");
+            var r = (await cursor.ToListAsync()).First();
+            return new CountsDto(r["users"].As<long>(), r["foods"].As<long>());
+        });
+    }
+
+    public Task<List<string>> GetGoalsAsync(string userId) =>
+        Names("MATCH (:User {id:$userId})-[:HAS_GOAL]->(x:Goal) RETURN x.name AS name ORDER BY name", userId);
+
+    public Task<List<string>> GetAllergensAsync(string userId) =>
+        Names("MATCH (:User {id:$userId})-[:ALLERGIC_TO]->(x:Allergen) RETURN x.name AS name ORDER BY name", userId);
+
+    public Task SetGoalsAsync(string userId, IEnumerable<string> names) =>
+        SetRelations(userId, "HAS_GOAL", "Goal", names);
+
+    public Task SetAllergensAsync(string userId, IEnumerable<string> names) =>
+        SetRelations(userId, "ALLERGIC_TO", "Allergen", names);
+
+    private async Task SetRelations(string userId, string relType, string label, IEnumerable<string> names)
+    {
+        var cypher = $@"MATCH (u:User {{id:$userId}})
+                        OPTIONAL MATCH (u)-[r:{relType}]->()
+                        DELETE r
+                        WITH DISTINCT u
+                        UNWIND $names AS name
+                        MATCH (x:{label} {{name:name}})
+                        MERGE (u)-[:{relType}]->(x)";
+        await using var session = _driver.AsyncSession();
+        await session.ExecuteWriteAsync(tx => tx.RunAsync(cypher, new { userId, names = names.ToList() }));
+    }
+
+    private async Task<List<string>> Names(string cypher, string userId)
+    {
+        await using var session = _driver.AsyncSession();
+        return await session.ExecuteReadAsync(async tx =>
+        {
+            var cursor = await tx.RunAsync(cypher, new { userId });
+            var records = await cursor.ToListAsync();
+            return records.Select(r => r["name"].As<string>()).ToList();
+        });
+    }
+
+    private async Task<List<User>> Query(string cypher, object parameters)
     {
         await using var session = _driver.AsyncSession();
         return await session.ExecuteReadAsync(async tx =>
         {
             var cursor = await tx.RunAsync(cypher, parameters);
             var records = await cursor.ToListAsync();
-            var r = records.FirstOrDefault();
-            return r is null ? null : new User(
-                r["id"].As<string>(), r["email"].As<string>(),
-                r["name"].As<string>(), r["passwordHash"].As<string>());
+            return records.Select(r => Map(r["u"].As<INode>())).ToList();
         });
     }
+
+    private static User Map(INode n) => new()
+    {
+        Id = n["id"].As<string>(),
+        Email = n["email"].As<string>(),
+        Name = n["name"].As<string>(),
+        PasswordHash = n["passwordHash"].As<string>(),
+        Role = Str(n, "role") ?? Roles.User,
+        AvatarUrl = Str(n, "avatarUrl"),
+        HeightCm = Dbl(n, "heightCm"),
+        WeightKg = Dbl(n, "weightKg"),
+        BirthYear = (int?)Dbl(n, "birthYear"),
+        Gender = Str(n, "gender"),
+        ActivityLevel = Str(n, "activityLevel"),
+        DailyCalorieGoal = (int?)Dbl(n, "dailyCalorieGoal"),
+        Credentials = Str(n, "credentials")
+    };
+
+    public async Task UpdatePasswordAsync(string id, string passwordHash)
+    {
+        await using var session = _driver.AsyncSession();
+        await session.ExecuteWriteAsync(tx => tx.RunAsync(
+            "MATCH (u:User {id:$id}) SET u.passwordHash = $passwordHash", new { id, passwordHash }));
+    }
+
+    public async Task UpdateEmailAsync(string id, string email)
+    {
+        await using var session = _driver.AsyncSession();
+        await session.ExecuteWriteAsync(tx => tx.RunAsync(
+            "MATCH (u:User {id:$id}) SET u.email = $email", new { id, email }));
+    }
+    private static string? Str(INode n, string key) =>
+        n.Properties.TryGetValue(key, out var v) ? v as string : null;
+
+    private static double? Dbl(INode n, string key) =>
+        n.Properties.TryGetValue(key, out var v) && v is not null ? Convert.ToDouble(v) : null;
 }

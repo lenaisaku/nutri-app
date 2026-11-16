@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Nutri.Api.Dtos;
+using Nutri.Api.Models;
 using Nutri.Api.Repositories;
 
 namespace Nutri.Api.Controllers;
@@ -15,4 +17,17 @@ public class FoodsController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> Search([FromQuery] string q = "") =>
         Ok(await _foods.SearchAsync(q));
+
+    [HttpPost]
+    [Authorize(Roles = Roles.Staff)]            
+    public async Task<IActionResult> Create(CreateFoodDto dto) =>
+        Ok(await _foods.CreateAsync(dto));
+
+    [HttpDelete("{id}")]
+    [Authorize(Roles = Roles.Admin)]           
+    public async Task<IActionResult> Delete(string id)
+    {
+        await _foods.DeleteAsync(id);
+        return NoContent();
+    }
 }

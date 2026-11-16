@@ -1,4 +1,5 @@
 using Neo4j.Driver;
+using Nutri.Api.Dtos;
 
 namespace Nutri.Api.Repositories;
 
@@ -47,5 +48,48 @@ public class FoodRepository : IFoodRepository
             return records.Select(r => new RecommendationDto(
                 r["name"].As<string>(), r["score"].As<double>())).ToList();
         });
+    }
+
+    public async Task<FoodDto> CreateAsync(CreateFoodDto dto)
+    {
+        var id = Guid.NewGuid().ToString();
+        var name = dto.Name.Trim();
+
+        await using var session = _driver.AsyncSession();
+        await session.ExecuteWriteAsync(async tx =>
+        {
+            await tx.RunAsync(
+                "CREATE (f:Food {id:$id, name:$name, caloriesPer100g:$kcal})",
+                new { id, name, kcal = dto.CaloriesPer100g });
+
+            if (!string.IsNullOrWhiteSpace(dto.Category))
+                await tx.RunAsync(
+                    "MATCH (f:Food {id:$id}), (c:Category {name:$c}) MERGE (f)-[:IN_CATEGORY]->(c)",
+                    new { id, c = dto.Category });
+
+            await tx.RunAsync(
+                @"MATCH (f:Food {id:$id})
+              UNWIND [['Protein',$protein],['Ugljeni hidrati',$carbs],['Masti',$fat],['Vlakna',$fiber]] AS p
+              MATCH (n:Nutrient {name:p[0]})
+              MERGE (f)-[r:CONTAINS]->(n) SET r.amountPer100g = p[1]",
+                new { id, protein = dto.Protein, carbs = dto.Carbs, fat = dto.Fat, fiber = dto.Fiber });
+
+            if (dto.Allergens is { Count: > 0 })
+                await tx.RunAsync(
+                    @"MATCH (f:Food {id:$id})
+                  UNWIND $allergens AS a
+                  MATCH (al:Allergen {name:a})
+                  MERGE (f)-[:CONTAINS_ALLERGEN]->(al)",
+                    new { id, allergens = dto.Allergens });
+        });
+
+        return new FoodDto(id, name, dto.CaloriesPer100g);
+    }
+
+    public async Task DeleteAsync(string id)
+    {
+        await using var session = _driver.AsyncSession();
+        await session.ExecuteWriteAsync(tx => tx.RunAsync(
+            "MATCH (f:Food {id:$id}) DETACH DELETE f", new { id }));
     }
 }

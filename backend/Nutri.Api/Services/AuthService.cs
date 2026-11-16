@@ -20,9 +20,15 @@ public class AuthService : IAuthService
         var email = dto.Email.Trim().ToLowerInvariant();
         if (await _users.GetByEmailAsync(email) is not null) return null;
 
-        var user = new User(
-            Guid.NewGuid().ToString(), email, dto.Name.Trim(),
-            BCrypt.Net.BCrypt.HashPassword(dto.Password));
+        var user = new User
+        {
+            Id = Guid.NewGuid().ToString(),
+            Email = email,
+            Name = dto.Name.Trim(),
+            PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.Password),
+            Role = dto.IsNutritionist ? Roles.PendingNutritionist : Roles.User,
+            Credentials = dto.IsNutritionist ? dto.Credentials?.Trim() : null
+        };
         await _users.CreateAsync(user);
         return user;
     }
@@ -33,7 +39,7 @@ public class AuthService : IAuthService
         if (user is null || !BCrypt.Net.BCrypt.Verify(dto.Password, user.PasswordHash))
             return null;
 
-        var token = await _sessions.CreateAsync(user.Id);
+        var token = await _sessions.CreateAsync(user.Id, user.Role);
         return new LoginResult(user, token);
     }
 

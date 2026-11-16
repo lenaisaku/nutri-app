@@ -24,11 +24,15 @@ public class SessionAuthHandler : AuthenticationHandler<AuthenticationSchemeOpti
         if (!Request.Cookies.TryGetValue(SessionService.CookieName, out var token))
             return AuthenticateResult.NoResult();
 
-        var userId = await _sessions.GetUserIdAsync(token);
-        if (userId is null) return AuthenticateResult.Fail("Nevazeca sesija");
+        var session = await _sessions.GetAsync(token);
+        if (session is null) return AuthenticateResult.Fail("Nevazeca sesija");
 
-        var identity = new ClaimsIdentity(
-            new[] { new Claim(ClaimTypes.NameIdentifier, userId) }, Scheme);
+        var identity = new ClaimsIdentity(new[]
+        {
+        new Claim(ClaimTypes.NameIdentifier, session.UserId),
+        new Claim(ClaimTypes.Role, session.Role)
+    }, Scheme);
+
         return AuthenticateResult.Success(
             new AuthenticationTicket(new ClaimsPrincipal(identity), Scheme));
     }

@@ -12,11 +12,12 @@ public class AuthController : ControllerBase
 {
     private readonly IAuthService _auth;
     private readonly ISessionService _sessions;
-
-    public AuthController(IAuthService auth, ISessionService sessions)
+    private readonly IAccountService _account;
+    public AuthController(IAuthService auth, ISessionService sessions, IAccountService account)
     {
         _auth = auth;
         _sessions = sessions;
+        _account = account;
     }
 
     [HttpPost("register")]
@@ -24,7 +25,7 @@ public class AuthController : ControllerBase
     {
         var user = await _auth.RegisterAsync(dto);
         if (user is null) return Conflict(new { message = "Email već postoji" });
-        return Ok(new UserDto(user.Id, user.Name, user.Email));
+        return Ok(UserDto.From(user));
     }
 
     [HttpPost("login")]
@@ -39,7 +40,7 @@ public class AuthController : ControllerBase
             SameSite = SameSiteMode.Lax,
             MaxAge = _sessions.Ttl
         });
-        return Ok(new UserDto(result.User.Id, result.User.Name, result.User.Email));
+        return Ok(UserDto.From(result.User));
     }
 
     [Authorize]
@@ -47,7 +48,7 @@ public class AuthController : ControllerBase
     public async Task<IActionResult> Me()
     {
         var user = await _auth.GetUserAsync(User.GetUserId());
-        return user is null ? Unauthorized() : Ok(new UserDto(user.Id, user.Name, user.Email));
+        return user is null ? Unauthorized() : Ok(UserDto.From(user));
     }
 
     [HttpPost("logout")]
@@ -57,5 +58,26 @@ public class AuthController : ControllerBase
             await _sessions.DeleteAsync(token);
         Response.Cookies.Delete(SessionService.CookieName);
         return Ok();
+    }
+
+    [HttpPost("forgot-password")]
+    public async Task<IActionResult> ForgotPassword(ForgotPasswordDto dto)
+    {
+        await _account.ForgotPasswordAsync(dto.Email);
+        return Ok(new { message = "Ako nalog postoji, poslali smo link na email." });
+    }
+
+    [HttpPost("reset-password")]
+    public async Task<IActionResult> ResetPassword(ResetPasswordDto dto)
+    {
+        var error = await _account.ResetPasswordAsync(dto.Token, dto.NewPassword);
+        return error is null ? Ok(new { message = "Lozinka je promenjena." }) : BadRequest(new { message = error });
+    }
+
+    [HttpPost("confirm-email")]
+    public async Task<IActionResult> ConfirmEmail(ConfirmEmailDto dto)
+    {
+        var error = await _account.ConfirmEmailChangeAsync(dto.Token);
+        return error is null ? Ok(new { message = "Email je promenjen." }) : BadRequest(new { message = error });
     }
 }

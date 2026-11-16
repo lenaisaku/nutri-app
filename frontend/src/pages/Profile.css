@@ -1,0 +1,13 @@
+.profile { display: grid; gap: 16px; }
+
+.profile__head {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.profile__info { display: grid; gap: 4px; justify-items: start; flex: 1; min-width: 160px; }
+.profile__info h3 { margin: 0; }
+.profile__email { color: var(--muted); font-size: 0.9rem; }
+
+.profile__form { display: grid; gap: 16px; }

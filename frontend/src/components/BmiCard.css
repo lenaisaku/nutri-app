@@ -1,0 +1,22 @@
+.bmi__row { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.bmi__value { font-size: 2rem; font-weight: 700; color: var(--green-600); }
+.bmi__tag--warn { background: #fef3c7; color: #92400e; }
+.bmi__tag--high { background: #fee2e2; color: #b91c1c; }
+
+.bmi__bar {
+  position: relative;
+  height: 10px;
+  border-radius: 999px;
+  background: linear-gradient(to right, #fbbf24 0%, #34d399 14%, #34d399 40%, #fbbf24 60%, #ef4444 100%);
+}
+.bmi__marker {
+  position: absolute;
+  top: -4px;
+  width: 4px;
+  height: 18px;
+  border-radius: 2px;
+  background: var(--text);
+  transform: translateX(-2px);
+}
+.bmi__scale { display: flex; justify-content: space-between; margin-top: 6px; font-size: 0.75rem; color: var(--muted); }
+.bmi__note { margin-top: 12px; font-size: 0.8rem; color: var(--muted); }

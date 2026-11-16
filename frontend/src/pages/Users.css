@@ -1,0 +1,17 @@
+.users__error { margin-bottom: 16px; }
+.users__avatar { width: 56px; }
+.users__select {
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+}
+.users__select:disabled { background: var(--bg); color: var(--muted); }
+
+.users__pending { margin-bottom: 24px; }
+.request { display: flex; align-items: flex-start; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.request:last-child { border-bottom: none; }
+.request__info { flex: 1; display: grid; gap: 2px; }
+.request__email { color: var(--muted); font-size: 0.85rem; }
+.request__cred { font-size: 0.9rem; margin-top: 4px; }
+.request__actions { display: flex; gap: 8px; }

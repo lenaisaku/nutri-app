@@ -1,0 +1,5 @@
+.security__form { display: grid; gap: 14px; }
+.security__form h4 { font-size: 1rem; }
+.security__email { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.security__buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+.security__divider { border: none; border-top: 1px solid var(--border); margin: 22px 0; }

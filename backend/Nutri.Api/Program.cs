@@ -7,6 +7,7 @@ using Nutri.Api.Configuration;
 using Nutri.Api.Repositories;
 using Nutri.Api.Services;
 using StackExchange.Redis;
+using Microsoft.Extensions.FileProviders;
 
 Env.TraversePath().Load();   
 
@@ -14,7 +15,20 @@ static string Required(string name) =>
     Environment.GetEnvironmentVariable(name)
     ?? throw new InvalidOperationException($"Nedostaje {name} u .env fajlu");
 
+static string Optional(string name, string fallback) =>
+    Environment.GetEnvironmentVariable(name) is { Length: > 0 } v ? v : fallback;
+
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.Configure<EmailSettings>(o =>
+{
+    o.Host = Optional("SMTP_HOST", "localhost");
+    o.Port = int.Parse(Optional("SMTP_PORT", "1025"));
+    o.From = Optional("SMTP_FROM", "NutriApp <no-reply@nutriapp.local>");
+    o.User = Optional("SMTP_USER", "");
+    o.Password = Optional("SMTP_PASSWORD", "");
+    o.FrontendUrl = Optional("FRONTEND_URL", "http://localhost:5173");
+});
 
 builder.Services.Configure<Neo4jSettings>(o =>
 {
@@ -41,6 +55,12 @@ builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IFoodRepository, FoodRepository>();
 builder.Services.AddScoped<ISessionService, SessionService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<ILookupRepository, LookupRepository>();
+builder.Services.AddScoped<IProfileService, ProfileService>();
+builder.Services.AddScoped<ITokenService, TokenService>();
+builder.Services.AddScoped<IEmailService, EmailService>();
+builder.Services.AddScoped<IAccountService, AccountService>();
+builder.Services.AddScoped<IAdminService, AdminService>();
 
 builder.Services
     .AddAuthentication(SessionAuthHandler.Scheme)
@@ -50,6 +70,14 @@ builder.Services.AddAuthorization();
 builder.Services.AddControllers();
 
 var app = builder.Build();
+
+var uploadsPath = Path.Combine(builder.Environment.ContentRootPath, "uploads");
+Directory.CreateDirectory(uploadsPath);
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(uploadsPath),
+    RequestPath = "/uploads"
+});
 
 app.UseAuthentication();
 app.UseAuthorization();
