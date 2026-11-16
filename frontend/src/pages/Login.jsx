@@ -51,6 +51,12 @@ export default function Login({ onLogin }) {
       <button type="button" className={`type-switch__opt ${isNutri ? 'type-switch__opt--on' : ''}`} onClick={() => setIsNutri(true)}>
         Nutricionista
       </button>
+      {!isLogin &&(
+        <label className="field">
+          <span> Ime:</span>
+          <input value={name} onChange={e=> setName(e.target.value)} placeholder="Tvoje ime" required/>
+          </label>
+      )}
     </div>
     {isNutri && (
       <>
