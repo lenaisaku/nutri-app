@@ -11,3 +11,7 @@ public record CreateFoodDto(
     [Range(0, 100)] double Fat,
     [Range(0, 100)] double Fiber,
     List<string>? Allergens);
+
+public record FoodDetailDto(
+    string Id, string Name, double CaloriesPer100g, string? Category,
+    double Protein, double Carbs, double Fat, double Fiber, List<string> Allergens);

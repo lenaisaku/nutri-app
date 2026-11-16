@@ -10,9 +10,9 @@ public record RegisterDto(
     bool IsNutritionist = false,
     [MaxLength(500)] string? Credentials = null);
 
-public record UserDto(string Id, string Name, string Email, string Role, string? AvatarUrl, string? Credentials)
+public record UserDto(string Id, string Name, string Email, string Role, string? AvatarUrl, string? Credentials, bool Blocked)
 {
-    public static UserDto From(User u) => new(u.Id, u.Name, u.Email, u.Role, u.AvatarUrl, u.Credentials);
+    public static UserDto From(User u) => new(u.Id, u.Name, u.Email, u.Role, u.AvatarUrl, u.Credentials, u.Blocked);
 }
 public record LoginDto(
     [Required, EmailAddress] string Email,

@@ -5,4 +5,9 @@ namespace Nutri.Api.Repositories;
 public interface ILookupRepository
 {
     Task<LookupsDto> GetAllAsync();
+
+    Task<List<LookupItemDto>?> ListAsync(string kind);        // null = nepoznat kind
+    Task<string?> AddAsync(string kind, string name, List<string>? nutrients);
+    Task<string?> RenameAsync(string kind, string oldName, string newName);
+    Task<string?> DeleteAsync(string kind, string name);
 }

@@ -1,8 +1,10 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Nutri.Api.Auth;
 using Nutri.Api.Dtos;
 using Nutri.Api.Models;
 using Nutri.Api.Repositories;
+using Nutri.Api.Services;
 
 namespace Nutri.Api.Controllers;
 
@@ -12,22 +14,52 @@ namespace Nutri.Api.Controllers;
 public class FoodsController : ControllerBase
 {
     private readonly IFoodRepository _foods;
-    public FoodsController(IFoodRepository foods) => _foods = foods;
+    private readonly IAuditService _audit;
+
+    public FoodsController(IFoodRepository foods, IAuditService audit)
+    {
+        _foods = foods;
+        _audit = audit;
+    }
 
     [HttpGet]
     public async Task<IActionResult> Search([FromQuery] string q = "") =>
         Ok(await _foods.SearchAsync(q));
 
+    [HttpGet("{id}")]
+    [Authorize(Roles = Roles.Staff)]
+    public async Task<IActionResult> Get(string id)
+    {
+        var food = await _foods.GetByIdAsync(id);
+        return food is null ? NotFound() : Ok(food);
+    }
+
     [HttpPost]
-    [Authorize(Roles = Roles.Staff)]            
-    public async Task<IActionResult> Create(CreateFoodDto dto) =>
-        Ok(await _foods.CreateAsync(dto));
+    [Authorize(Roles = Roles.Staff)]
+    public async Task<IActionResult> Create(CreateFoodDto dto)
+    {
+        var food = await _foods.CreateAsync(dto);
+        await _audit.LogAsync(User.GetUserId(), "FOOD_CREATED", food.Name);
+        return Ok(food);
+    }
+
+    [HttpPut("{id}")]
+    [Authorize(Roles = Roles.Staff)]
+    public async Task<IActionResult> Update(string id, CreateFoodDto dto)
+    {
+        if (!await _foods.UpdateAsync(id, dto)) return NotFound();
+        await _audit.LogAsync(User.GetUserId(), "FOOD_UPDATED", dto.Name);
+        return NoContent();
+    }
 
     [HttpDelete("{id}")]
-    [Authorize(Roles = Roles.Admin)]           
+    [Authorize(Roles = Roles.Admin)]
     public async Task<IActionResult> Delete(string id)
     {
+        var food = await _foods.GetByIdAsync(id);
+        if (food is null) return NotFound();
         await _foods.DeleteAsync(id);
+        await _audit.LogAsync(User.GetUserId(), "FOOD_DELETED", food.Name);
         return NoContent();
     }
 }

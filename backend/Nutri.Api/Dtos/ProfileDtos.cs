@@ -23,4 +23,4 @@ public record LookupsDto(List<string> Goals, List<string> Allergens, List<string
 
 public record ChangeRoleDto([Required] string Role);
 
-public record CountsDto(long Users, long Foods);
+public record CountsDto(long Users, long Nutritionists, long Pending, long Blocked, long Foods);

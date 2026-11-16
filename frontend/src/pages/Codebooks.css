@@ -1,0 +1,24 @@
+.tabs { display: flex; gap: 6px; margin-bottom: 16px; }
+.tabs__tab {
+  padding: 8px 18px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: #fff;
+  cursor: pointer;
+  font-weight: 500;
+}
+.tabs__tab--on { background: var(--green-600); border-color: var(--green-600); color: #fff; }
+
+.codebooks__form { margin-bottom: 16px; }
+.codebooks__row { display: flex; gap: 8px; }
+.codebooks__input {
+  flex: 1;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  outline: none;
+}
+.codebooks__input:focus { border-color: var(--green-600); }
+.codebooks__sub { margin: 16px 0 10px; font-size: 0.95rem; }
+.codebooks__msg { margin-bottom: 16px; }
+.row-actions button:disabled { opacity: 0.4; cursor: not-allowed; }

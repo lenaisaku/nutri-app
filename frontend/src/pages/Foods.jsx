@@ -21,6 +21,7 @@ export default function Foods() {
   const [lookups, setLookups] = useState({ allergens: [], categories: [] })
   const [form, setForm] = useState(empty)
   const [allergens, setAllergens] = useState([])
+  const [editId, setEditId] = useState(null)
   const [msg, setMsg] = useState(null)
 
   const load = useCallback(
@@ -33,23 +34,51 @@ export default function Foods() {
 
   const set = key => e => setForm(f => ({ ...f, [key]: e.target.value }))
 
+  function reset() {
+    setEditId(null)
+    setForm(empty)
+    setAllergens([])
+  }
+
+  async function startEdit(food) {
+    setMsg(null)
+    try {
+      const d = await api.getFood(food.id)
+      setForm({
+        name: d.name,
+        kcal: d.caloriesPer100g,
+        category: d.category ?? '',
+        protein: d.protein,
+        carbs: d.carbs,
+        fat: d.fat,
+        fiber: d.fiber,
+      })
+      setAllergens(d.allergens)
+      setEditId(food.id)
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    } catch (err) {
+      setMsg({ type: 'error', text: err.message })
+    }
+  }
+
   async function submit(e) {
     e.preventDefault()
     setMsg(null)
+    const payload = {
+      name: form.name,
+      caloriesPer100g: num(form.kcal),
+      category: form.category || null,
+      protein: num(form.protein),
+      carbs: num(form.carbs),
+      fat: num(form.fat),
+      fiber: num(form.fiber),
+      allergens,
+    }
     try {
-      await api.createFood({
-        name: form.name,
-        caloriesPer100g: num(form.kcal),
-        category: form.category || null,
-        protein: num(form.protein),
-        carbs: num(form.carbs),
-        fat: num(form.fat),
-        fiber: num(form.fiber),
-        allergens,
-      })
-      setForm(empty)
-      setAllergens([])
-      setMsg({ type: 'ok', text: 'Namirnica je dodata.' })
+      if (editId) await api.updateFood(editId, payload)
+      else await api.createFood(payload)
+      setMsg({ type: 'ok', text: editId ? 'Namirnica je izmenjena.' : 'Namirnica je dodata.' })
+      reset()
       load()
     } catch (err) {
       setMsg({ type: 'error', text: err.message })
@@ -60,6 +89,7 @@ export default function Foods() {
     if (!window.confirm(`Obrisati "${food.name}"?`)) return
     try {
       await api.deleteFood(food.id)
+      if (editId === food.id) reset()
       load()
     } catch (err) {
       setMsg({ type: 'error', text: err.message })
@@ -69,10 +99,10 @@ export default function Foods() {
   return (
     <>
       <h1>Namirnice</h1>
-      <p className="page__subtitle">Dodaj novu namirnicu ili pretraži postojeće.</p>
+      <p className="page__subtitle">Dodaj novu namirnicu, izmeni ili pretraži postojeće.</p>
 
       <form className="card foods__form" onSubmit={submit}>
-        <h3>Nova namirnica</h3>
+        <h3>{editId ? 'Izmena namirnice' : 'Nova namirnica'}</h3>
         <div className="grid grid--2">
           <label className="field">
             <span>Naziv</span>
@@ -105,18 +135,16 @@ export default function Foods() {
         </div>
 
         {msg && <div className={`alert alert--${msg.type} foods__msg`}>{msg.text}</div>}
-        <button className="btn foods__submit" type="submit">Dodaj namirnicu</button>
+        <div className="foods__buttons">
+          <button className="btn" type="submit">{editId ? 'Sačuvaj izmene' : 'Dodaj namirnicu'}</button>
+          {editId && <button className="btn btn--ghost" type="button" onClick={reset}>Otkaži izmenu</button>}
+        </div>
       </form>
 
       <section className="card">
         <div className="foods__top">
           <h3>Lista namirnica</h3>
-          <input
-            className="foods__search"
-            placeholder="Pretraga..."
-            value={q}
-            onChange={e => setQ(e.target.value)}
-          />
+          <input className="foods__search" placeholder="Pretraga..." value={q} onChange={e => setQ(e.target.value)} />
         </div>
 
         {foods.length === 0 ? (
@@ -125,22 +153,21 @@ export default function Foods() {
           <div className="table-wrap">
             <table className="table">
               <thead>
-                <tr>
-                  <th>Naziv</th>
-                  <th>kcal / 100 g</th>
-                  {user.role === 'Admin' && <th></th>}
-                </tr>
+                <tr><th>Naziv</th><th>kcal / 100 g</th><th></th></tr>
               </thead>
               <tbody>
                 {foods.map(f => (
                   <tr key={f.id}>
                     <td>{f.name}</td>
                     <td>{f.caloriesPer100g}</td>
-                    {user.role === 'Admin' && (
-                      <td className="foods__actions">
-                        <button className="btn btn--danger btn--sm" onClick={() => remove(f)}>Obriši</button>
-                      </td>
-                    )}
+                    <td>
+                      <div className="row-actions">
+                        <button className="btn btn--ghost btn--sm" onClick={() => startEdit(f)}>Izmeni</button>
+                        {user.role === 'Admin' && (
+                          <button className="btn btn--danger btn--sm" onClick={() => remove(f)}>Obriši</button>
+                        )}
+                      </div>
+                    </td>
                   </tr>
                 ))}
               </tbody>

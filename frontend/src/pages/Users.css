@@ -15,3 +15,6 @@
 .request__email { color: var(--muted); font-size: 0.85rem; }
 .request__cred { font-size: 0.9rem; margin-top: 4px; }
 .request__actions { display: flex; gap: 8px; }
+
+.users__row--blocked { opacity: 0.6; }
+.row-actions button:disabled { opacity: 0.4; cursor: not-allowed; }

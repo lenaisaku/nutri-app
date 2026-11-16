@@ -10,6 +10,8 @@ import Dashboard from './pages/dashboard/Dashboard'
 import ForgotPassword from './pages/ForgotPassword'
 import ResetPassword from './pages/ResetPassword'
 import ConfirmEmail from './pages/ConfirmEmail'
+import Codebooks from './pages/Codebooks'
+import AuditLog from './pages/AuditLog'
 import { STAFF_ROLES } from './constants'
 
 function AppRoutes() {
@@ -30,8 +32,10 @@ function AppRoutes() {
           <Route path="/foods" element={<Foods />} />
         </Route>
         <Route element={<ProtectedRoute roles={['Admin']} />}>
-          <Route path="/users" element={<Users />} />
-        </Route>
+  <Route path="/users" element={<Users />} />
+  <Route path="/codebooks" element={<Codebooks />} />
+  <Route path="/audit" element={<AuditLog />} />
+</Route>
       </Route>
 
       <Route path="*" element={<Navigate to="/" />} />

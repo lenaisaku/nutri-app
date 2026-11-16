@@ -33,14 +33,15 @@ public class AuthController : ControllerBase
     {
         var result = await _auth.LoginAsync(dto);
         if (result is null) return Unauthorized(new { message = "Pogrešan email ili lozinka" });
+        if (result.Error is not null) return Unauthorized(new { message = result.Error });
 
-        Response.Cookies.Append(SessionService.CookieName, result.Token, new CookieOptions
+        Response.Cookies.Append(SessionService.CookieName, result.Token!, new CookieOptions
         {
             HttpOnly = true,
             SameSite = SameSiteMode.Lax,
             MaxAge = _sessions.Ttl
         });
-        return Ok(UserDto.From(result.User));
+        return Ok(UserDto.From(result.User!));
     }
 
     [Authorize]

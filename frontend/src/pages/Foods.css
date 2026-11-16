@@ -1,7 +1,6 @@
 .foods__form { margin-bottom: 24px; }
 .foods__sub { margin: 20px 0 10px; font-size: 0.95rem; }
 .foods__msg { margin-top: 16px; }
-.foods__submit { margin-top: 16px; }
 
 .foods__top {
   display: flex;
@@ -18,4 +17,4 @@
   outline: none;
 }
 .foods__search:focus { border-color: var(--green-600); }
-.foods__actions { text-align: right !important; }
+.foods__buttons { display: flex; gap: 8px; margin-top: 16px; }

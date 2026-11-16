@@ -61,35 +61,84 @@ public class FoodRepository : IFoodRepository
             await tx.RunAsync(
                 "CREATE (f:Food {id:$id, name:$name, caloriesPer100g:$kcal})",
                 new { id, name, kcal = dto.CaloriesPer100g });
+            await WriteRelations(tx, id, dto);
+        });
+        return new FoodDto(id, name, dto.CaloriesPer100g);
+    }
 
-            if (!string.IsNullOrWhiteSpace(dto.Category))
-                await tx.RunAsync(
-                    "MATCH (f:Food {id:$id}), (c:Category {name:$c}) MERGE (f)-[:IN_CATEGORY]->(c)",
-                    new { id, c = dto.Category });
+    public async Task<bool> UpdateAsync(string id, CreateFoodDto dto)
+    {
+        await using var session = _driver.AsyncSession();
+        return await session.ExecuteWriteAsync(async tx =>
+        {
+            var cursor = await tx.RunAsync(
+                "MATCH (f:Food {id:$id}) SET f.name=$name, f.caloriesPer100g=$kcal RETURN count(f) AS n",
+                new { id, name = dto.Name.Trim(), kcal = dto.CaloriesPer100g });
+            if ((await cursor.SingleAsync())["n"].As<long>() == 0) return false;
 
             await tx.RunAsync(
-                @"MATCH (f:Food {id:$id})
-              UNWIND [['Protein',$protein],['Ugljeni hidrati',$carbs],['Masti',$fat],['Vlakna',$fiber]] AS p
-              MATCH (n:Nutrient {name:p[0]})
-              MERGE (f)-[r:CONTAINS]->(n) SET r.amountPer100g = p[1]",
-                new { id, protein = dto.Protein, carbs = dto.Carbs, fat = dto.Fat, fiber = dto.Fiber });
-
-            if (dto.Allergens is { Count: > 0 })
-                await tx.RunAsync(
-                    @"MATCH (f:Food {id:$id})
-                  UNWIND $allergens AS a
-                  MATCH (al:Allergen {name:a})
-                  MERGE (f)-[:CONTAINS_ALLERGEN]->(al)",
-                    new { id, allergens = dto.Allergens });
+                "MATCH (f:Food {id:$id})-[r:IN_CATEGORY|CONTAINS|CONTAINS_ALLERGEN]->() DELETE r", new { id });
+            await WriteRelations(tx, id, dto);
+            return true;
         });
+    }
 
-        return new FoodDto(id, name, dto.CaloriesPer100g);
+    public async Task<FoodDetailDto?> GetByIdAsync(string id)
+    {
+        await using var session = _driver.AsyncSession();
+        return await session.ExecuteReadAsync(async tx =>
+        {
+            var cursor = await tx.RunAsync(@"
+            MATCH (f:Food {id:$id})
+            OPTIONAL MATCH (f)-[:IN_CATEGORY]->(c:Category)
+            OPTIONAL MATCH (f)-[:CONTAINS_ALLERGEN]->(a:Allergen)
+            WITH f, c, collect(a.name) AS allergens
+            RETURN f.id AS id, f.name AS name, f.caloriesPer100g AS kcal, c.name AS category, allergens,
+              coalesce([(f)-[r:CONTAINS]->(:Nutrient {name:'Protein'}) | r.amountPer100g][0], 0) AS protein,
+              coalesce([(f)-[r:CONTAINS]->(:Nutrient {name:'Ugljeni hidrati'}) | r.amountPer100g][0], 0) AS carbs,
+              coalesce([(f)-[r:CONTAINS]->(:Nutrient {name:'Masti'}) | r.amountPer100g][0], 0) AS fat,
+              coalesce([(f)-[r:CONTAINS]->(:Nutrient {name:'Vlakna'}) | r.amountPer100g][0], 0) AS fiber",
+                new { id });
+            var r = (await cursor.ToListAsync()).FirstOrDefault();
+            if (r is null) return null;
+            return new FoodDetailDto(
+                r["id"].As<string>(), r["name"].As<string>(), Convert.ToDouble(r["kcal"]),
+                r["category"] as string,
+                Convert.ToDouble(r["protein"]), Convert.ToDouble(r["carbs"]),
+                Convert.ToDouble(r["fat"]), Convert.ToDouble(r["fiber"]),
+                r["allergens"].As<List<string>>());
+        });
+    }
+
+    private static async Task WriteRelations(IAsyncQueryRunner tx, string id, CreateFoodDto dto)
+    {
+        if (!string.IsNullOrWhiteSpace(dto.Category))
+            await tx.RunAsync(
+                "MATCH (f:Food {id:$id}), (c:Category {name:$c}) MERGE (f)-[:IN_CATEGORY]->(c)",
+                new { id, c = dto.Category });
+
+        await tx.RunAsync(
+            @"MATCH (f:Food {id:$id})
+          UNWIND [['Protein',$protein],['Ugljeni hidrati',$carbs],['Masti',$fat],['Vlakna',$fiber]] AS p
+          MATCH (n:Nutrient {name:p[0]})
+          MERGE (f)-[r:CONTAINS]->(n) SET r.amountPer100g = p[1]",
+            new { id, protein = dto.Protein, carbs = dto.Carbs, fat = dto.Fat, fiber = dto.Fiber });
+
+        if (dto.Allergens is { Count: > 0 })
+            await tx.RunAsync(
+                @"MATCH (f:Food {id:$id})
+              UNWIND $allergens AS a
+              MATCH (al:Allergen {name:a})
+              MERGE (f)-[:CONTAINS_ALLERGEN]->(al)",
+                new { id, allergens = dto.Allergens });
     }
 
     public async Task DeleteAsync(string id)
     {
         await using var session = _driver.AsyncSession();
-        await session.ExecuteWriteAsync(tx => tx.RunAsync(
-            "MATCH (f:Food {id:$id}) DETACH DELETE f", new { id }));
+        await session.ExecuteWriteAsync(async tx =>
+        {
+            await tx.RunAsync("MATCH (f:Food {id:$id}) DETACH DELETE f", new { id });
+        });
     }
 }

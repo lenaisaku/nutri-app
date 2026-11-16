@@ -16,18 +16,18 @@ async function req(url, method = 'GET', body) {
 
 export const api = {
   login: (email, password) => req('/api/auth/login', 'POST', { email, password }),
- register: (name, email, password, isNutritionist = false, credentials = null) =>
-  req('/api/auth/register', 'POST', { name, email, password, isNutritionist, credentials }),
+  register: (name, email, password, isNutritionist = false, credentials = null) =>
+    req('/api/auth/register', 'POST', { name, email, password, isNutritionist, credentials }),
 
-forgotPassword: email => req('/api/auth/forgot-password', 'POST', { email }),
-resetPassword: (token, newPassword) => req('/api/auth/reset-password', 'POST', { token, newPassword }),
-confirmEmail: token => req('/api/auth/confirm-email', 'POST', { token }),
-changePassword: (currentPassword, newPassword) =>
-  req('/api/profile/password', 'PUT', { currentPassword, newPassword }),
-changeEmail: (newEmail, password) => req('/api/profile/email', 'POST', { newEmail, password }),
+  forgotPassword: email => req('/api/auth/forgot-password', 'POST', { email }),
+  resetPassword: (token, newPassword) => req('/api/auth/reset-password', 'POST', { token, newPassword }),
+  confirmEmail: token => req('/api/auth/confirm-email', 'POST', { token }),
+  changePassword: (currentPassword, newPassword) =>
+    req('/api/profile/password', 'PUT', { currentPassword, newPassword }),
+  changeEmail: (newEmail, password) => req('/api/profile/email', 'POST', { newEmail, password }),
 
-approveUser: id => req(`/api/users/${id}/approve`, 'POST'),
-rejectUser: id => req(`/api/users/${id}/reject`, 'POST'),
+  approveUser: id => req(`/api/users/${id}/approve`, 'POST'),
+  rejectUser: id => req(`/api/users/${id}/reject`, 'POST'),
   me: () => req('/api/auth/me'),
   logout: () => req('/api/auth/logout', 'POST'),
 
@@ -46,7 +46,23 @@ rejectUser: id => req(`/api/users/${id}/reject`, 'POST'),
   deleteFood: id => req(`/api/foods/${id}`, 'DELETE'),
   recommendations: () => req('/api/recommendations'),
 
-  users: () => req('/api/users'),
+
+  users: (q = '', role = '') =>
+    req(`/api/users?q=${encodeURIComponent(q)}&role=${encodeURIComponent(role)}`),
+  blockUser: id => req(`/api/users/${id}/block`, 'POST'),
+  unblockUser: id => req(`/api/users/${id}/unblock`, 'POST'),
+  deleteUser: id => req(`/api/users/${id}`, 'DELETE'),
+
+
+  getFood: id => req(`/api/foods/${id}`),
+  updateFood: (id, data) => req(`/api/foods/${id}`, 'PUT', data),
+
+  adminLookups: kind => req(`/api/admin/lookups/${kind}`),
+  addLookup: (kind, name, nutrients) => req(`/api/admin/lookups/${kind}`, 'POST', { name, nutrients }),
+  renameLookup: (kind, oldName, name) =>
+    req(`/api/admin/lookups/${kind}/${encodeURIComponent(oldName)}`, 'PUT', { name }),
+  deleteLookup: (kind, name) => req(`/api/admin/lookups/${kind}/${encodeURIComponent(name)}`, 'DELETE'),
+  audit: (count = 100) => req(`/api/admin/audit?count=${count}`),
   setRole: (id, role) => req(`/api/users/${id}/role`, 'PUT', { role }),
   adminStats: () => req('/api/users/stats'),
 }

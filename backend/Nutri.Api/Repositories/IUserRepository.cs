@@ -20,4 +20,8 @@ public interface IUserRepository
     Task<List<string>> GetAllergensAsync(string userId);
     Task SetGoalsAsync(string userId, IEnumerable<string> names);
     Task SetAllergensAsync(string userId, IEnumerable<string> names);
+
+    Task<List<User>> SearchAsync(string q, string role);
+    Task SetBlockedAsync(string id, bool blocked);
+    Task DeleteAsync(string id);
 }

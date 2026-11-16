@@ -26,7 +26,13 @@ export default function Navbar() {
         <nav className="navbar__links">
           <NavLink to="/" end>Početna</NavLink>
           {isStaff && <NavLink to="/foods">Namirnice</NavLink>}
-          {user.role === 'Admin' && <NavLink to="/users">Korisnici</NavLink>}
+          {user.role === 'Admin' && (
+            <>
+              <NavLink to="/users">Korisnici</NavLink>
+              <NavLink to="/codebooks">Šifarnici</NavLink>
+              <NavLink to="/audit">Dnevnik</NavLink>
+            </>
+          )}
         </nav>
       </div>
 

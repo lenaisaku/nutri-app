@@ -43,32 +43,30 @@ export default function Login({ onLogin }) {
 
           <form className="auth__form" onSubmit={submit}>
             {!isLogin && (
-  <>
-    <div className="type-switch">
-      <button type="button" className={`type-switch__opt ${!isNutri ? 'type-switch__opt--on' : ''}`} onClick={() => setIsNutri(false)}>
-        Korisnik
-      </button>
-      <button type="button" className={`type-switch__opt ${isNutri ? 'type-switch__opt--on' : ''}`} onClick={() => setIsNutri(true)}>
-        Nutricionista
-      </button>
-      {!isLogin &&(
-        <label className="field">
-          <span> Ime:</span>
-          <input value={name} onChange={e=> setName(e.target.value)} placeholder="Tvoje ime" required/>
-          </label>
-      )}
-    </div>
-    {isNutri && (
-      <>
-        <label className="field">
-          <span>Kvalifikacije / broj licence</span>
-          <textarea rows={3} maxLength={500} value={credentials} onChange={e => setCredentials(e.target.value)} placeholder="Npr. diplomirani nutricionista, licenca br. ..." />
-        </label>
-        <p className="auth__hint">Nalog nutricioniste aktivira administrator nakon provere. Do tada možeš samo da podesiš profil.</p>
-      </>
-    )}
-  </>
-)}
+              <>
+                <div className="type-switch">
+                  <button type="button" className={`type-switch__opt ${!isNutri ? 'type-switch__opt--on' : ''}`} onClick={() => setIsNutri(false)}>
+                    Korisnik
+                  </button>
+                  <button type="button" className={`type-switch__opt ${isNutri ? 'type-switch__opt--on' : ''}`} onClick={() => setIsNutri(true)}>
+                    Nutricionista
+                  </button>
+                </div>
+                <label className="field">
+                  <span>Ime</span>
+                  <input value={name} onChange={e => setName(e.target.value)} placeholder="Tvoje ime" required />
+                </label>
+                {isNutri && (
+                  <>
+                    <label className="field">
+                      <span>Kvalifikacije / broj licence</span>
+                      <textarea rows={3} maxLength={500} value={credentials} onChange={e => setCredentials(e.target.value)} placeholder="Npr. diplomirani nutricionista, licenca br. ..." />
+                    </label>
+                    <p className="auth__hint">Nalog nutricioniste aktivira administrator nakon provere. Do tada možeš samo da podesiš profil.</p>
+                  </>
+                )}
+              </>
+            )}
             <label className="field">
               <span>Email</span>
               <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="ime@email.com" required />
@@ -77,7 +75,7 @@ export default function Login({ onLogin }) {
               <span>Lozinka</span>
               <input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Najmanje 6 karaktera" required />
             </label>
-{isLogin && <Link className="link auth__forgot" to="/forgot-password">Zaboravljena lozinka?</Link>}
+            {isLogin && <Link className="link auth__forgot" to="/forgot-password">Zaboravljena lozinka?</Link>}
             {error && <div className="auth__error">{error}</div>}
 
             <button className="btn" type="submit" disabled={loading}>

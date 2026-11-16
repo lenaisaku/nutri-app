@@ -67,10 +67,40 @@ public class UserRepository : IUserRepository
         await using var session = _driver.AsyncSession();
         return await session.ExecuteReadAsync(async tx =>
         {
-            var cursor = await tx.RunAsync(
-                "RETURN COUNT { MATCH (u:User) } AS users, COUNT { MATCH (f:Food) } AS foods");
+            var cursor = await tx.RunAsync(@"
+            RETURN COUNT { MATCH (u:User) } AS users,
+                   COUNT { MATCH (u:User) WHERE u.role = 'Nutritionist' } AS nutri,
+                   COUNT { MATCH (u:User) WHERE u.role = 'PendingNutritionist' } AS pending,
+                   COUNT { MATCH (u:User) WHERE u.blocked = true } AS blocked,
+                   COUNT { MATCH (f:Food) } AS foods");
             var r = (await cursor.ToListAsync()).First();
-            return new CountsDto(r["users"].As<long>(), r["foods"].As<long>());
+            return new CountsDto(r["users"].As<long>(), r["nutri"].As<long>(), r["pending"].As<long>(),
+                                 r["blocked"].As<long>(), r["foods"].As<long>());
+        });
+    }
+
+    public Task<List<User>> SearchAsync(string q, string role) =>
+        Query(@"MATCH (u:User)
+            WHERE ($q = '' OR toLower(u.name) CONTAINS toLower($q) OR toLower(u.email) CONTAINS toLower($q))
+              AND ($role = '' OR coalesce(u.role,'User') = $role)
+            RETURN u ORDER BY toLower(u.name) LIMIT 200",
+              new { q, role });
+
+    public async Task SetBlockedAsync(string id, bool blocked)
+    {
+        await using var session = _driver.AsyncSession();
+        await session.ExecuteWriteAsync(async tx =>
+        {
+            await tx.RunAsync("MATCH (u:User {id:$id}) SET u.blocked = $blocked", new { id, blocked });
+        });
+    }
+
+    public async Task DeleteAsync(string id)
+    {
+        await using var session = _driver.AsyncSession();
+        await session.ExecuteWriteAsync(async tx =>
+        {
+            await tx.RunAsync("MATCH (u:User {id:$id}) DETACH DELETE u", new { id });
         });
     }
 
@@ -135,7 +165,8 @@ public class UserRepository : IUserRepository
         Gender = Str(n, "gender"),
         ActivityLevel = Str(n, "activityLevel"),
         DailyCalorieGoal = (int?)Dbl(n, "dailyCalorieGoal"),
-        Credentials = Str(n, "credentials")
+        Credentials = Str(n, "credentials"),
+        Blocked = n.Properties.TryGetValue("blocked", out var b) && b is bool bb && bb
     };
 
     public async Task UpdatePasswordAsync(string id, string passwordHash)

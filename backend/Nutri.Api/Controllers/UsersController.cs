@@ -23,8 +23,8 @@ public class UsersController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<IActionResult> GetAll() =>
-        Ok((await _users.GetAllAsync()).Select(UserDto.From));
+    public async Task<IActionResult> Search([FromQuery] string q = "", [FromQuery] string role = "") =>
+        Ok((await _users.SearchAsync(q.Trim(), role)).Select(UserDto.From));
 
     [HttpGet("stats")]
     public async Task<IActionResult> Stats() => Ok(await _users.GetCountsAsync());
@@ -35,11 +35,23 @@ public class UsersController : ControllerBase
 
     [HttpPost("{id}/approve")]
     public async Task<IActionResult> Approve(string id) =>
-        Result(await _admin.ApproveNutritionistAsync(id));
+        Result(await _admin.ApproveNutritionistAsync(User.GetUserId(), id));
 
     [HttpPost("{id}/reject")]
     public async Task<IActionResult> Reject(string id) =>
-        Result(await _admin.RejectNutritionistAsync(id));
+        Result(await _admin.RejectNutritionistAsync(User.GetUserId(), id));
+
+    [HttpPost("{id}/block")]
+    public async Task<IActionResult> Block(string id) =>
+        Result(await _admin.SetBlockedAsync(User.GetUserId(), id, true));
+
+    [HttpPost("{id}/unblock")]
+    public async Task<IActionResult> Unblock(string id) =>
+        Result(await _admin.SetBlockedAsync(User.GetUserId(), id, false));
+
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> Delete(string id) =>
+        Result(await _admin.DeleteUserAsync(User.GetUserId(), id));
 
     private IActionResult Result(string? error) =>
         error is null ? NoContent() : BadRequest(new { message = error });

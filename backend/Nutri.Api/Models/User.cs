@@ -16,5 +16,6 @@ public class User
     public string? ActivityLevel { get; set; }   // low / medium / high
     public int? DailyCalorieGoal { get; set; }
 
+    public bool Blocked { get; set; }
     public string? Credentials { get; set; }   // kvalifikacije nutricioniste 
 }

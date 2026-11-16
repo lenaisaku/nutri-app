@@ -117,3 +117,19 @@ button, input { font: inherit; }
 .table { width: 100%; border-collapse: collapse; }
 .table th, .table td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
 .table th { color: var(--muted); font-size: 0.85rem; font-weight: 500; }
+
+.toolbar { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+.toolbar input, .toolbar select {
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: #fff;
+  outline: none;
+}
+.toolbar input { flex: 1; min-width: 200px; }
+.toolbar input:focus, .toolbar select:focus { border-color: var(--green-600); }
+
+.badge--red { background: #fee2e2; color: #b91c1c; }
+.btn--outline-danger { background: transparent; color: #dc2626; border: 1px solid #fecaca; }
+.btn--outline-danger:hover { background: #fef2f2; }
+.row-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }

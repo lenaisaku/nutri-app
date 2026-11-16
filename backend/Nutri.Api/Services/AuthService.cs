@@ -39,8 +39,12 @@ public class AuthService : IAuthService
         if (user is null || !BCrypt.Net.BCrypt.Verify(dto.Password, user.PasswordHash))
             return null;
 
+
+        if (user.Blocked)
+            return new LoginResult(null, null, "Tvoj nalog je blokiran. Obrati se administratoru.");
+
         var token = await _sessions.CreateAsync(user.Id, user.Role);
-        return new LoginResult(user, token);
+        return new LoginResult(user, token, null);
     }
 
     public Task<User?> GetUserAsync(string userId) => _users.GetByIdAsync(userId);
