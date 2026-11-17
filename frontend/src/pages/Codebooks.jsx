@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '../api'
 import Chip from '../components/Chip'
+import { useConfirm } from '../components/ConfirmDialog'
 import './Codebooks.css'
 
 const KINDS = [
@@ -17,6 +18,8 @@ export default function Codebooks() {
   const [name, setName] = useState('')
   const [nutrients, setNutrients] = useState([])
   const [msg, setMsg] = useState(null)
+  const confirm = useConfirm()
+  const [editing, setEditing] = useState(null)
 
   const load = useCallback(
     () => api.adminLookups(kind).then(setItems).catch(() => setItems([])),
@@ -49,15 +52,21 @@ export default function Codebooks() {
     setNutrients([])
   }
 
-  function rename(item) {
-    const next = window.prompt('Novi naziv:', item.name)
-    if (next && next.trim() && next.trim() !== item.name)
-      run(() => api.renameLookup(kind, item.name, next.trim()), 'Preimenovano.')
+  async function saveRename() {
+    const next = editing.value.trim()
+    if (!next || next === editing.name) return setEditing(null)
+    await run(() => api.renameLookup(kind, editing.name, next), 'Preimenovano.')
+    setEditing(null)
   }
 
-  function remove(item) {
-    if (window.confirm(`Obrisati "${item.name}"?`))
-      run(() => api.deleteLookup(kind, item.name), 'Obrisano.')
+  async function remove(item) {
+    const ok = await confirm({
+      title: 'Brisanje stavke',
+      message: `Stavka "${item.name}" biće obrisana.`,
+      confirmText: 'Obriši',
+      danger: true,
+    })
+    if (ok) run(() => api.deleteLookup(kind, item.name), 'Obrisano.')
   }
 
   return (
@@ -102,14 +111,35 @@ export default function Codebooks() {
             <tbody>
               {items.map(i => (
                 <tr key={i.name}>
-                  <td>{i.name}</td>
+                  <td>
+                    {editing?.name === i.name ? (
+                      <input
+                        className="inline-input"
+                        autoFocus
+                        value={editing.value}
+                        maxLength={60}
+                        onChange={e => setEditing({ ...editing, value: e.target.value })}
+                        onKeyDown={e => {
+                          if (e.key === 'Enter') saveRename()
+                          if (e.key === 'Escape') setEditing(null)
+                        }}
+                      />
+                    ) : i.name}
+                  </td>
                   <td>{i.used}</td>
                   <td>
                     <div className="row-actions">
-                      <button className="btn btn--ghost btn--sm" onClick={() => rename(i)}>Preimenuj</button>
-                      <button className="btn btn--outline-danger btn--sm" disabled={i.used > 0} onClick={() => remove(i)} title={i.used > 0 ? 'Stavka je u upotrebi' : ''}>
-                        Obriši
-                      </button>
+                      {editing?.name === i.name ? (
+                        <>
+                          <button className="btn btn--sm" onClick={saveRename}>Sačuvaj</button>
+                          <button className="btn btn--ghost btn--sm" onClick={() => setEditing(null)}>Otkaži</button>
+                        </>
+                      ) : (
+                        <>
+                          <button className="btn btn--ghost btn--sm" onClick={() => setEditing({ name: i.name, value: i.name })}>Preimenuj</button>
+                          <button className="btn btn--outline-danger btn--sm" disabled={i.used > 0} onClick={() => remove(i)}>Obriši</button>
+                        </>
+                      )}
                     </div>
                   </td>
                 </tr>

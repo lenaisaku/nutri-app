@@ -2,8 +2,11 @@ import { useCallback, useEffect, useState } from 'react'
 import { api } from '../api'
 import { useAuth } from '../auth/AuthContext'
 import Chip from '../components/Chip'
+import { useConfirm } from '../components/ConfirmDialog'
 import './Foods.css'
+import Pagination from '../components/Pagination'
 
+const PAGE_SIZE = 5
 const empty = { name: '', kcal: '', category: '', protein: '', carbs: '', fat: '', fiber: '' }
 const NUTRIENTS = [
   { key: 'protein', label: 'Proteini (g)' },
@@ -23,10 +26,19 @@ export default function Foods() {
   const [allergens, setAllergens] = useState([])
   const [editId, setEditId] = useState(null)
   const [msg, setMsg] = useState(null)
+  const [data, setData] = useState({ items: [], total: 0 })
+  const [page, setPage] = useState(1)
+  const confirm = useConfirm()
 
   const load = useCallback(
-    () => api.searchFoods(q).then(setFoods).catch(() => setFoods([])),
-    [q]
+    () =>
+      api.searchFoods(q, page, PAGE_SIZE)
+        .then(res => {
+          if (res.items.length === 0 && page > 1) setPage(p => p - 1)
+          else setData(res)
+        })
+        .catch(() => setData({ items: [], total: 0 })),
+    [q, page]
   )
 
   useEffect(() => { load() }, [load])
@@ -86,7 +98,13 @@ export default function Foods() {
   }
 
   async function remove(food) {
-    if (!window.confirm(`Obrisati "${food.name}"?`)) return
+    const ok = await confirm({
+      title: 'Brisanje namirnice',
+      message: `Namirnica "${food.name}" biće obrisana iz baze.`,
+      confirmText: 'Obriši',
+      danger: true,
+    })
+    if (!ok) return
     try {
       await api.deleteFood(food.id)
       if (editId === food.id) reset()
@@ -144,10 +162,11 @@ export default function Foods() {
       <section className="card">
         <div className="foods__top">
           <h3>Lista namirnica</h3>
-          <input className="foods__search" placeholder="Pretraga..." value={q} onChange={e => setQ(e.target.value)} />
+          <input className="foods__search" placeholder="Pretraga..." value={q}
+            onChange={e => { setQ(e.target.value); setPage(1) }} />
         </div>
 
-        {foods.length === 0 ? (
+        {data.items.length === 0 ? (
           <p className="empty">Nema rezultata.</p>
         ) : (
           <div className="table-wrap">
@@ -156,7 +175,7 @@ export default function Foods() {
                 <tr><th>Naziv</th><th>kcal / 100 g</th><th></th></tr>
               </thead>
               <tbody>
-                {foods.map(f => (
+                {data.items.map(f => (
                   <tr key={f.id}>
                     <td>{f.name}</td>
                     <td>{f.caloriesPer100g}</td>
@@ -174,6 +193,7 @@ export default function Foods() {
             </table>
           </div>
         )}
+        <Pagination page={page} pageSize={PAGE_SIZE} total={data.total} onChange={setPage} />
       </section>
     </>
   )

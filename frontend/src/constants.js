@@ -4,5 +4,5 @@ export const ROLE_LABELS = {
   PendingNutritionist: 'Nutricionista (čeka odobrenje)',
   Admin: 'Administrator',
 }
-export const ROLES = ['User', 'Nutritionist', 'Admin']   // uloge koje admin bira
+export const ROLES = ['User', 'Nutritionist', 'Admin']   
 export const STAFF_ROLES = ['Admin', 'Nutritionist']

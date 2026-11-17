@@ -43,8 +43,7 @@ button, input { font: inherit; }
 .logo--light { color: #fff; }
 
 
-/* ---------- Raspored ---------- */
-.page { max-width: 1000px; margin: 0 auto; padding: 32px 24px; }
+.page { max-width: 1200px; margin: 0 auto; padding: 32px 24px; }
 .page__subtitle { color: var(--muted); margin: 4px 0 24px; }
 .loading { padding: 40px; text-align: center; color: var(--muted); }
 .empty { color: var(--muted); }
@@ -54,7 +53,6 @@ button, input { font: inherit; }
 .grid--stats { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
 @media (max-width: 700px) { .grid--2 { grid-template-columns: 1fr; } }
 
-/* ---------- Kartica ---------- */
 .card {
   background: #fff;
   border: 1px solid var(--border);

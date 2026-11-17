@@ -50,4 +50,25 @@ public class AuditService : IAuditService
                 d.GetValueOrDefault("details", ""));
         }).ToList();
     }
+
+    public async Task<PagedResult<AuditEntryDto>> GetPageAsync(int page, int pageSize)
+    {
+        var total = await _db.StreamLengthAsync(Key);
+        var entries = await _db.StreamRangeAsync(Key, count: page * pageSize, messageOrder: Order.Descending);
+
+        var items = entries.Skip((page - 1) * pageSize).Take(pageSize).Select(e =>
+        {
+            var d = e.Values.ToDictionary(v => v.Name.ToString(), v => v.Value.ToString());
+            var ms = long.Parse(e.Id.ToString().Split('-')[0]);
+            return new AuditEntryDto(
+                e.Id.ToString(),
+                DateTimeOffset.FromUnixTimeMilliseconds(ms),
+                d.GetValueOrDefault("actor", ""),
+                d.GetValueOrDefault("action", ""),
+                d.GetValueOrDefault("target", ""),
+                d.GetValueOrDefault("details", ""));
+        }).ToList();
+
+        return new PagedResult<AuditEntryDto>(items, total, page, pageSize);
+    }
 }

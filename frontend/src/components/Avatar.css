@@ -16,3 +16,5 @@
 }
 .avatar--md.avatar--initials { font-size: 0.9rem; }
 .avatar--lg.avatar--initials { font-size: 2rem; }
+.avatar--xl { width: 132px; height: 132px; }
+.avatar--xl.avatar--initials { font-size: 3rem; }

@@ -3,26 +3,38 @@ import { api } from '../api'
 import { useAuth } from '../auth/AuthContext'
 import { ROLES, ROLE_LABELS } from '../constants'
 import Avatar from '../components/Avatar'
+import Pagination from '../components/Pagination'
+import { useConfirm } from '../components/ConfirmDialog'
 import './Users.css'
+
+const PAGE_SIZE = 10
 
 export default function Users() {
   const { user: me } = useAuth()
-  const [users, setUsers] = useState([])
+  const confirm = useConfirm()
+  const [data, setData] = useState({ items: [], total: 0 })
+  const [pending, setPending] = useState([])
   const [q, setQ] = useState('')
   const [role, setRole] = useState('')
+  const [page, setPage] = useState(1)
   const [error, setError] = useState('')
 
-  const load = useCallback(
-    () => api.users(q, role).then(setUsers).catch(e => setError(e.message)),
-    [q, role]
-  )
+  const load = useCallback(async () => {
+    try {
+      const res = await api.users(q, role, page, PAGE_SIZE)
+      if (res.items.length === 0 && page > 1) setPage(p => p - 1)   // obrisan poslednji na strani
+      else setData(res)
+      const req = await api.users('', 'PendingNutritionist', 1, 50)
+      setPending(req.items)
+    } catch (e) {
+      setError(e.message)
+    }
+  }, [q, role, page])
 
   useEffect(() => {
     const t = setTimeout(load, 250)
     return () => clearTimeout(t)
   }, [load])
-
-  const pending = users.filter(u => u.role === 'PendingNutritionist')
 
   async function run(action) {
     setError('')
@@ -36,10 +48,24 @@ export default function Users() {
 
   const changeRole = (id, r) => run(() => api.setRole(id, r))
   const decide = (id, approve) => run(() => (approve ? api.approveUser(id) : api.rejectUser(id)))
-  const toggleBlock = u => run(() => (u.blocked ? api.unblockUser(u.id) : api.blockUser(u.id)))
-  const remove = u => {
-    if (!window.confirm(`Trajno obrisati nalog "${u.name}" (${u.email})? Ovo se ne može poništiti.`)) return
-    run(() => api.deleteUser(u.id))
+
+  const toggleBlock = async u => {
+    if (!u.blocked && !(await confirm({
+      title: 'Blokiranje naloga',
+      message: `${u.name} će biti odmah odjavljen i neće moći da se prijavi.`,
+      confirmText: 'Blokiraj',
+    }))) return
+    run(() => (u.blocked ? api.unblockUser(u.id) : api.blockUser(u.id)))
+  }
+
+  const remove = async u => {
+    const ok = await confirm({
+      title: 'Brisanje naloga',
+      message: `Nalog "${u.name}" (${u.email}) biće trajno obrisan. Ovo se ne može poništiti.`,
+      confirmText: 'Obriši nalog',
+      danger: true,
+    })
+    if (ok) run(() => api.deleteUser(u.id))
   }
 
   return (
@@ -49,7 +75,7 @@ export default function Users() {
 
       {error && <div className="alert alert--error users__error">{error}</div>}
 
-      {pending.length > 0 && !q && !role && (
+      {pending.length > 0 && (
         <section className="card users__pending">
           <h3>Zahtevi nutricionista ({pending.length})</h3>
           {pending.map(u => (
@@ -70,8 +96,12 @@ export default function Users() {
       )}
 
       <div className="toolbar">
-        <input placeholder="Pretraga po imenu ili emailu..." value={q} onChange={e => setQ(e.target.value)} />
-        <select value={role} onChange={e => setRole(e.target.value)}>
+        <input
+          placeholder="Pretraga po imenu ili emailu..."
+          value={q}
+          onChange={e => { setQ(e.target.value); setPage(1) }}
+        />
+        <select value={role} onChange={e => { setRole(e.target.value); setPage(1) }}>
           <option value="">Sve uloge</option>
           {ROLES.map(r => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}
           <option value="PendingNutritionist">Čeka odobrenje</option>
@@ -79,7 +109,7 @@ export default function Users() {
       </div>
 
       <section className="card">
-        {users.length === 0 ? (
+        {data.items.length === 0 ? (
           <p className="empty">Nema rezultata.</p>
         ) : (
           <div className="table-wrap">
@@ -88,9 +118,9 @@ export default function Users() {
                 <tr><th></th><th>Ime</th><th>Email</th><th>Uloga</th><th></th></tr>
               </thead>
               <tbody>
-                {users.map(u => {
+                {data.items.map(u => {
                   const isMe = u.id === me.id
-                  const locked = isMe || u.role === 'Admin'   
+                  const locked = isMe || u.role === 'Admin'
                   return (
                     <tr key={u.id} className={u.blocked ? 'users__row--blocked' : ''}>
                       <td className="users__avatar"><Avatar user={u} /></td>
@@ -130,6 +160,7 @@ export default function Users() {
             </table>
           </div>
         )}
+        <Pagination page={page} pageSize={PAGE_SIZE} total={data.total} onChange={setPage} />
       </section>
     </>
   )

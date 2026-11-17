@@ -36,7 +36,7 @@ export default function Login({ onLogin }) {
       <div className="auth__panel">
         <div className="auth__box">
           <Logo />
-          <h1 className="auth__title">{isLogin ? 'Dobrodošla nazad' : 'Napravi nalog'}</h1>
+          <h1 className="auth__title">{isLogin ? 'Dobrodošli nazad' : 'Napravi nalog'}</h1>
           <p className="auth__subtitle">
             {isLogin ? 'Prijavi se da pratiš svoje obroke.' : 'Počni da pratiš ishranu već danas.'}
           </p>
@@ -54,7 +54,7 @@ export default function Login({ onLogin }) {
                 </div>
                 <label className="field">
                   <span>Ime</span>
-                  <input value={name} onChange={e => setName(e.target.value)} placeholder="Tvoje ime" required />
+                  <input value={name} onChange={e => setName(e.target.value)} placeholder="Ime i prezime" required />
                 </label>
                 {isNutri && (
                   <>

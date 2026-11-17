@@ -12,6 +12,7 @@ import ResetPassword from './pages/ResetPassword'
 import ConfirmEmail from './pages/ConfirmEmail'
 import Codebooks from './pages/Codebooks'
 import AuditLog from './pages/AuditLog'
+import { ConfirmProvider } from './components/ConfirmDialog'
 import { STAFF_ROLES } from './constants'
 
 function AppRoutes() {
@@ -21,9 +22,10 @@ function AppRoutes() {
   return (
     <Routes>
       <Route path="/login" element={user ? <Navigate to="/" /> : <Login onLogin={setUser} />} />
-<Route path="/forgot-password" element={<ForgotPassword />} />
-<Route path="/reset-password" element={<ResetPassword />} />
-<Route path="/confirm-email" element={<ConfirmEmail />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Route path="/reset-password" element={<ResetPassword />} />
+      <Route path="/confirm-email" element={<ConfirmEmail />} />
+
       <Route element={<ProtectedRoute><Layout /></ProtectedRoute>}>
         <Route path="/" element={<Dashboard />} />
         <Route path="/profile" element={<Profile />} />
@@ -32,10 +34,10 @@ function AppRoutes() {
           <Route path="/foods" element={<Foods />} />
         </Route>
         <Route element={<ProtectedRoute roles={['Admin']} />}>
-  <Route path="/users" element={<Users />} />
-  <Route path="/codebooks" element={<Codebooks />} />
-  <Route path="/audit" element={<AuditLog />} />
-</Route>
+          <Route path="/users" element={<Users />} />
+          <Route path="/codebooks" element={<Codebooks />} />
+          <Route path="/audit" element={<AuditLog />} />
+        </Route>
       </Route>
 
       <Route path="*" element={<Navigate to="/" />} />
@@ -47,7 +49,9 @@ export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <AppRoutes />
+        <ConfirmProvider>
+          <AppRoutes />
+        </ConfirmProvider>
       </AuthProvider>
     </BrowserRouter>
   )

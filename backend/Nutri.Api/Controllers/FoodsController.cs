@@ -23,8 +23,13 @@ public class FoodsController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<IActionResult> Search([FromQuery] string q = "") =>
-        Ok(await _foods.SearchAsync(q));
+    public async Task<IActionResult> Search(
+    [FromQuery] string q = "", [FromQuery] int page = 1, [FromQuery] int pageSize = 10)
+    {
+        page = Math.Max(page, 1);
+        pageSize = Math.Clamp(pageSize, 1, 50);
+        return Ok(await _foods.SearchPagedAsync(q.Trim(), page, pageSize));
+    }
 
     [HttpGet("{id}")]
     [Authorize(Roles = Roles.Staff)]

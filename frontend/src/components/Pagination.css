@@ -1,0 +1,25 @@
+.pager {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+}
+.pager__info { color: var(--muted); font-size: 0.85rem; }
+.pager__buttons { display: flex; gap: 4px; align-items: center; }
+.pager__btn {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+  font-weight: 500;
+}
+.pager__btn:hover:not(:disabled) { border-color: var(--green-600); color: var(--green-600); }
+.pager__btn--on { background: var(--green-600); border-color: var(--green-600); color: #fff; }
+.pager__btn--on:hover:not(:disabled) { color: #fff; }
+.pager__btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.pager__gap { padding: 0 4px; color: var(--muted); }

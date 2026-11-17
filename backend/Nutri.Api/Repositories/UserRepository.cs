@@ -79,13 +79,28 @@ public class UserRepository : IUserRepository
         });
     }
 
-    public Task<List<User>> SearchAsync(string q, string role) =>
-        Query(@"MATCH (u:User)
-            WHERE ($q = '' OR toLower(u.name) CONTAINS toLower($q) OR toLower(u.email) CONTAINS toLower($q))
-              AND ($role = '' OR coalesce(u.role,'User') = $role)
-            RETURN u ORDER BY toLower(u.name) LIMIT 200",
-              new { q, role });
+    public async Task<PagedResult<User>> SearchAsync(string q, string role, int page, int pageSize)
+    {
+        const string where = @"WHERE ($q = '' OR toLower(u.name) CONTAINS toLower($q) OR toLower(u.email) CONTAINS toLower($q))
+                             AND ($role = '' OR coalesce(u.role,'User') = $role)";
 
+        await using var session = _driver.AsyncSession();
+        return await session.ExecuteReadAsync(async tx =>
+        {
+            var countCursor = await tx.RunAsync($"MATCH (u:User) {where} RETURN count(u) AS n", new { q, role });
+            var total = (await countCursor.SingleAsync())["n"].As<long>();
+
+            var cursor = await tx.RunAsync(
+                $@"MATCH (u:User) {where}
+               RETURN u ORDER BY toLower(u.name), u.id
+               SKIP $skip LIMIT $limit",
+                new { q, role, skip = (page - 1) * pageSize, limit = pageSize });
+            var records = await cursor.ToListAsync();
+
+            return new PagedResult<User>(
+                records.Select(r => Map(r["u"].As<INode>())).ToList(), total, page, pageSize);
+        });
+    }
     public async Task SetBlockedAsync(string id, bool blocked)
     {
         await using var session = _driver.AsyncSession();

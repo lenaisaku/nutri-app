@@ -14,5 +14,6 @@ public interface IFoodRepository
     Task DeleteAsync(string id);      
     
     Task<FoodDetailDto?> GetByIdAsync(string id);
-Task<bool> UpdateAsync(string id, CreateFoodDto dto);             
+    Task<bool> UpdateAsync(string id, CreateFoodDto dto);             
+    Task<PagedResult<FoodDto>> SearchPagedAsync(string query, int page, int pageSize);
 }

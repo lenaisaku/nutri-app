@@ -10,6 +10,7 @@ export default function Navbar() {
   const { user, logout } = useAuth()
   const [open, setOpen] = useState(false)
   const ref = useRef(null)
+  const [menu, setMenu] = useState(false)
 
   useEffect(() => {
     const close = e => { if (ref.current && !ref.current.contains(e.target)) setOpen(false) }
@@ -22,8 +23,16 @@ export default function Navbar() {
   return (
     <header className="navbar">
       <div className="navbar__left">
+        <button
+          className="navbar__burger"
+          aria-label="Meni"
+          aria-expanded={menu}
+          onClick={() => setMenu(m => !m)}
+        >
+          <span /><span /><span />
+        </button>
         <Link to="/"><Logo /></Link>
-        <nav className="navbar__links">
+        <nav className={`navbar__links ${menu ? 'navbar__links--open' : ''}`} onClick={() => setMenu(false)}>
           <NavLink to="/" end>Početna</NavLink>
           {isStaff && <NavLink to="/foods">Namirnice</NavLink>}
           {user.role === 'Admin' && (

@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useCallback } from 'react'
 import { api } from '../api'
 import './AuditLog.css'
+import Pagination from '../components/Pagination'
+
 
 const LABELS = {
   ROLE_CHANGE: 'Promena uloge',
@@ -18,18 +20,23 @@ const LABELS = {
 }
 
 export default function AuditLog() {
-  const [entries, setEntries] = useState([])
   const [error, setError] = useState('')
+  const PAGE_SIZE = 15
+  const [data, setData] = useState({ items: [], total: 0 })
+  const [page, setPage] = useState(1)
 
-  const load = () => api.audit(100).then(setEntries).catch(e => setError(e.message))
-  useEffect(() => { load() }, [])
+  const load = useCallback(
+    () => api.audit(page, PAGE_SIZE).then(setData).catch(e => setError(e.message)),
+    [page]
+  )
+  useEffect(() => { load() }, [load])
 
   return (
     <>
       <div className="audit__top">
         <div>
           <h1>Dnevnik akcija</h1>
-          <p className="page__subtitle">Poslednjih 100 administrativnih akcija.</p>
+          <p className="page__subtitle">Poslednjih 1000 administrativnih akcija.</p>
         </div>
         <button className="btn btn--ghost" onClick={load}>Osveži</button>
       </div>
@@ -37,14 +44,14 @@ export default function AuditLog() {
       {error && <div className="alert alert--error">{error}</div>}
 
       <section className="card">
-        {entries.length === 0 ? (
+        {data.items.length === 0 ? (
           <p className="empty">Još nema zapisa.</p>
         ) : (
           <div className="table-wrap">
             <table className="table">
               <thead><tr><th>Vreme</th><th>Ko</th><th>Akcija</th><th>Na čemu</th><th>Detalji</th></tr></thead>
               <tbody>
-                {entries.map(e => (
+                {data.items.map(e => (
                   <tr key={e.id}>
                     <td className="audit__time">{new Date(e.time).toLocaleString('sr-RS')}</td>
                     <td>{e.actor}</td>
@@ -57,6 +64,7 @@ export default function AuditLog() {
             </table>
           </div>
         )}
+        <Pagination page={page} pageSize={PAGE_SIZE} total={data.total} onChange={setPage} />
       </section>
     </>
   )

@@ -72,8 +72,43 @@
 }
 .dropdown a:hover, .dropdown button:hover { background: var(--green-50); }
 
-@media (max-width: 700px) {
+.navbar__burger { display: none; }
+
+@media (max-width: 800px) {
   .navbar { padding: 10px 16px; }
-  .navbar__left { gap: 14px; }
+  .navbar__left { gap: 10px; }
   .navbar__name, .navbar__caret { display: none; }
+
+  .navbar__burger {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px;
+    background: none;
+    border: none;
+    cursor: pointer;
+  }
+  .navbar__burger span {
+    width: 22px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--text);
+  }
+
+  .navbar__links {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    gap: 0;
+    padding: 8px 16px;
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+  .navbar__links--open { display: flex; }
+  .navbar__links a { padding: 14px 0; border-bottom: none; }
+  .navbar__links a.active { color: var(--green-600); }
 }

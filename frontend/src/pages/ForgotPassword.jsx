@@ -36,7 +36,18 @@ export default function ForgotPassword() {
             <p>Unesi email i poslaćemo ti link za novu lozinku.</p>
             <label className="field">
               <span>Email</span>
-              <input type="email" value={email} onChange={e => setEmail(e.target.value)} required />
+              <input
+                type="text"
+                inputMode="email"
+                name="reset-email"
+                autoComplete="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                value={email}
+                onChange={e => setEmail(e.target.value)}
+                placeholder="ime@email.com"
+                required
+              />
             </label>
             {error && <div className="alert alert--error">{error}</div>}
             <button className="btn" type="submit" disabled={loading}>{loading ? 'Slanje...' : 'Pošalji link'}</button>

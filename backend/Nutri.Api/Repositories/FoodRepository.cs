@@ -141,4 +141,27 @@ public class FoodRepository : IFoodRepository
             await tx.RunAsync("MATCH (f:Food {id:$id}) DETACH DELETE f", new { id });
         });
     }
+
+    public async Task<PagedResult<FoodDto>> SearchPagedAsync(string query, int page, int pageSize)
+    {
+        const string where = "WHERE toLower(f.name) CONTAINS toLower($q)";
+
+        await using var session = _driver.AsyncSession();
+        return await session.ExecuteReadAsync(async tx =>
+        {
+            var countCursor = await tx.RunAsync($"MATCH (f:Food) {where} RETURN count(f) AS n", new { q = query });
+            var total = (await countCursor.SingleAsync())["n"].As<long>();
+
+            var cursor = await tx.RunAsync(
+                $@"MATCH (f:Food) {where}
+               RETURN f.id AS id, f.name AS name, f.caloriesPer100g AS kcal
+               ORDER BY f.name, f.id SKIP $skip LIMIT $limit",
+                new { q = query, skip = (page - 1) * pageSize, limit = pageSize });
+            var records = await cursor.ToListAsync();
+
+            var items = records.Select(r => new FoodDto(
+                r["id"].As<string>(), r["name"].As<string>(), Convert.ToDouble(r["kcal"]))).ToList();
+            return new PagedResult<FoodDto>(items, total, page, pageSize);
+        });
+    }
 }

@@ -21,7 +21,6 @@ public interface IUserRepository
     Task SetGoalsAsync(string userId, IEnumerable<string> names);
     Task SetAllergensAsync(string userId, IEnumerable<string> names);
 
-    Task<List<User>> SearchAsync(string q, string role);
-    Task SetBlockedAsync(string id, bool blocked);
+Task<PagedResult<User>> SearchAsync(string q, string role, int page, int pageSize);    Task SetBlockedAsync(string id, bool blocked);
     Task DeleteAsync(string id);
 }

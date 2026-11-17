@@ -21,10 +21,9 @@ public class AdminController : ControllerBase
         _lookups = lookups;
         _audit = audit;
     }
-
     [HttpGet("audit")]
-    public async Task<IActionResult> Audit([FromQuery] int count = 100) =>
-        Ok(await _audit.GetRecentAsync(Math.Clamp(count, 1, 500)));
+    public async Task<IActionResult> Audit([FromQuery] int page = 1, [FromQuery] int pageSize = 15) =>
+        Ok(await _audit.GetPageAsync(Math.Max(page, 1), Math.Clamp(pageSize, 1, 50)));
 
     [HttpGet("lookups/{kind}")]
     public async Task<IActionResult> List(string kind)

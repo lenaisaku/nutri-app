@@ -41,14 +41,15 @@ export const api = {
   },
   lookups: () => req('/api/lookups'),
 
-  searchFoods: (q = '') => req(`/api/foods?q=${encodeURIComponent(q)}`),
+  searchFoods: (q = '', page = 1, pageSize = 10) =>
+  req(`/api/foods?q=${encodeURIComponent(q)}&page=${page}&pageSize=${pageSize}`),
   createFood: data => req('/api/foods', 'POST', data),
   deleteFood: id => req(`/api/foods/${id}`, 'DELETE'),
   recommendations: () => req('/api/recommendations'),
 
 
-  users: (q = '', role = '') =>
-    req(`/api/users?q=${encodeURIComponent(q)}&role=${encodeURIComponent(role)}`),
+  users: (q = '', role = '', page = 1, pageSize = 10) =>
+  req(`/api/users?q=${encodeURIComponent(q)}&role=${encodeURIComponent(role)}&page=${page}&pageSize=${pageSize}`),
   blockUser: id => req(`/api/users/${id}/block`, 'POST'),
   unblockUser: id => req(`/api/users/${id}/unblock`, 'POST'),
   deleteUser: id => req(`/api/users/${id}`, 'DELETE'),
@@ -62,7 +63,7 @@ export const api = {
   renameLookup: (kind, oldName, name) =>
     req(`/api/admin/lookups/${kind}/${encodeURIComponent(oldName)}`, 'PUT', { name }),
   deleteLookup: (kind, name) => req(`/api/admin/lookups/${kind}/${encodeURIComponent(name)}`, 'DELETE'),
-  audit: (count = 100) => req(`/api/admin/audit?count=${count}`),
+  audit: (page = 1, pageSize = 15) => req(`/api/admin/audit?page=${page}&pageSize=${pageSize}`),
   setRole: (id, role) => req(`/api/users/${id}/role`, 'PUT', { role }),
   adminStats: () => req('/api/users/stats'),
 }

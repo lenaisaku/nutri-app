@@ -22,3 +22,13 @@
 .codebooks__sub { margin: 16px 0 10px; font-size: 0.95rem; }
 .codebooks__msg { margin-bottom: 16px; }
 .row-actions button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.inline-input {
+  width: 100%;
+  max-width: 260px;
+  padding: 6px 10px;
+  border: 1px solid var(--green-600);
+  border-radius: 8px;
+  outline: none;
+  box-shadow: 0 0 0 3px var(--green-50);
+}

@@ -23,9 +23,15 @@ public class UsersController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<IActionResult> Search([FromQuery] string q = "", [FromQuery] string role = "") =>
-        Ok((await _users.SearchAsync(q.Trim(), role)).Select(UserDto.From));
-
+    public async Task<IActionResult> Search(
+    [FromQuery] string q = "", [FromQuery] string role = "",
+    [FromQuery] int page = 1, [FromQuery] int pageSize = 10)
+    {
+        page = Math.Max(page, 1);
+        pageSize = Math.Clamp(pageSize, 1, 50);
+        var res = await _users.SearchAsync(q.Trim(), role, page, pageSize);
+        return Ok(new PagedResult<UserDto>(res.Items.Select(UserDto.From).ToList(), res.Total, res.Page, res.PageSize));
+    }
     [HttpGet("stats")]
     public async Task<IActionResult> Stats() => Ok(await _users.GetCountsAsync());
 
