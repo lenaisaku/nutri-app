@@ -12,8 +12,10 @@ import ResetPassword from './pages/ResetPassword'
 import ConfirmEmail from './pages/ConfirmEmail'
 import Codebooks from './pages/Codebooks'
 import AuditLog from './pages/AuditLog'
+import Meals from './pages/Meals'
+import WeeklyPage from './pages/WeeklyPage'
 import { ConfirmProvider } from './components/ConfirmDialog'
-import { STAFF_ROLES } from './constants'
+import { STAFF_ROLES,ROLE_LABELS, TRACKING_ROLES } from './constants'
 
 function AppRoutes() {
   const { user, setUser, loading } = useAuth()
@@ -29,6 +31,12 @@ function AppRoutes() {
       <Route element={<ProtectedRoute><Layout /></ProtectedRoute>}>
         <Route path="/" element={<Dashboard />} />
         <Route path="/profile" element={<Profile />} />
+
+  <Route element={<ProtectedRoute roles={TRACKING_ROLES} />}>
+          <Route path="/meals" element={<Meals />} />
+          <Route path="/weekly" element={<WeeklyPage />} />
+        </Route>
+
 
         <Route element={<ProtectedRoute roles={STAFF_ROLES} />}>
           <Route path="/foods" element={<Foods />} />

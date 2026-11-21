@@ -2,36 +2,27 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../../api'
 import { calcBmi, bmiCategory } from '../../utils/health'
-
-const stats = [
-    { label: 'Kalorije', value: 0, unit: 'kcal' },
-    { label: 'Proteini', value: 0, unit: 'g' },
-    { label: 'Ugljeni hidrati', value: 0, unit: 'g' },
-    { label: 'Masti', value: 0, unit: 'g' },
-]
+import { todayISO } from '../../utils/date'
+import { useDay } from '../../hooks/useDay'
+import StatsGrid from '../../components/StatsGrid'
+import CalorieProgress from '../../components/CalorieProgress'
 
 export default function UserDashboard({ user }) {
     const [recs, setRecs] = useState([])
     const [profile, setProfile] = useState(null)
+    const { day } = useDay(todayISO())
+
     useEffect(() => { api.getProfile().then(setProfile).catch(() => { }) }, [])
+    useEffect(() => { api.recommendations().then(setRecs).catch(() => setRecs([])) }, [])
+
     const bmi = profile ? calcBmi(profile.heightCm, profile.weightKg) : null
-    useEffect(() => {
-        api.recommendations().then(setRecs).catch(() => setRecs([]))
-    }, [])
 
     return (
         <>
             <h1>Zdravo, {user.name}</h1>
             <p className="page__subtitle">Evo pregleda tvog današnjeg dana.</p>
 
-            <section className="grid grid--stats dash__section">
-                {stats.map(s => (
-                    <div className="card stat" key={s.label}>
-                        <span className="stat__label">{s.label}</span>
-                        <span className="stat__value">{s.value} <small>{s.unit}</small></span>
-                    </div>
-                ))}
-
+            <StatsGrid totals={day.totals}>
                 <div className="card stat">
                     <span className="stat__label">BMI</span>
                     <span className="stat__value">{bmi ? bmi.toFixed(1) : '-'}</span>
@@ -39,12 +30,25 @@ export default function UserDashboard({ user }) {
                         ? <small className="stat__label">{bmiCategory(bmi).label}</small>
                         : <Link to="/profile" className="stat__label">Unesi visinu i težinu</Link>}
                 </div>
-            </section>
+            </StatsGrid>
+
+            <CalorieProgress eaten={day.totals.calories} goal={profile?.dailyCalorieGoal} />
 
             <div className="grid grid--2">
                 <section className="card">
                     <h3>Današnji obroci</h3>
-                    <p className="empty">Još nema unosa.</p>
+                    {day.meals.length === 0 ? (
+                        <p className="empty">Još nema unosa. <Link to="/meals">Dodaj obrok</Link>.</p>
+                    ) : (
+                        <ul className="list">
+                            {day.meals.map(m => (
+                                <li key={m.id}>
+                                    <span>{m.name} <small className="stat__label">{m.grams} g</small></span>
+                                    <span className="badge">{Math.round(m.calories)} kcal</span>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
                 </section>
 
                 <section className="card">

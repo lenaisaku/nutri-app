@@ -1,0 +1,6 @@
+.cprog__head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.cprog__head h3 { margin: 0; }
+.cprog__bar { height: 10px; border-radius: 999px; background: var(--green-50); overflow: hidden; }
+.cprog__fill { height: 100%; border-radius: 999px; background: var(--green-600); transition: width 0.3s; }
+.cprog__fill--over { background: #dc2626; }
+.cprog__note { margin-top: 10px; font-size: 0.85rem; color: var(--muted); }

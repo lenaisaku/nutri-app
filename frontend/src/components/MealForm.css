@@ -1,0 +1,6 @@
+.meal-form { margin-bottom: 24px; }
+.meal-form__grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 16px; }
+.meal-form__msg { margin-top: 16px; }
+.meal-form__footer { display: flex; align-items: center; gap: 16px; margin-top: 16px; }
+.meal-form__preview { color: var(--muted); font-weight: 500; }
+@media (max-width: 700px) { .meal-form__grid { grid-template-columns: 1fr; } }

@@ -1,0 +1,18 @@
+.week__summary { margin-bottom: 24px; }
+.week__chart {
+  --plot-h: 160px;
+  --label-h: 24px;
+  position: relative;
+  display: flex;
+  gap: 12px;
+  padding-top: 20px;
+  margin-bottom: 24px;
+}
+.week__col { flex: 1; display: flex; flex-direction: column; align-items: center; }
+.week__track { height: var(--plot-h); width: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; }
+.week__bar { width: 100%; max-width: 48px; min-height: 2px; border-radius: 8px 8px 0 0; background: var(--green-50); border: 1px solid var(--green-600); transition: height 0.3s; }
+.week__col--today .week__bar { background: var(--green-600); }
+.week__val { font-size: 0.75rem; color: var(--muted); }
+.week__day { height: var(--label-h); line-height: var(--label-h); font-size: 0.85rem; color: var(--muted); text-transform: capitalize; }
+.week__col--today .week__day { color: var(--green-600); font-weight: 600; }
+.week__goal { position: absolute; left: 0; right: 0; border-top: 2px dashed var(--muted); opacity: 0.5; pointer-events: none; }

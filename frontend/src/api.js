@@ -66,4 +66,10 @@ export const api = {
   audit: (page = 1, pageSize = 15) => req(`/api/admin/audit?page=${page}&pageSize=${pageSize}`),
   setRole: (id, role) => req(`/api/users/${id}/role`, 'PUT', { role }),
   adminStats: () => req('/api/users/stats'),
+
+  getDay: date => req(`/api/meals?date=${date}`),
+  getWeek: start => req(`/api/meals/week?start=${start}`),
+  addMeal: data => req('/api/meals', 'POST', data),
+  deleteMeal: (date, id) => req(`/api/meals/${date}/${encodeURIComponent(id)}`, 'DELETE'),
+
 }

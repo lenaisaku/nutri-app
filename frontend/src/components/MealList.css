@@ -1,0 +1,4 @@
+.meals { display: grid; gap: 20px; }
+.meals__head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.meals__grams { color: var(--muted); margin-left: 6px; }
+.meals__right { display: flex; align-items: center; gap: 12px; }

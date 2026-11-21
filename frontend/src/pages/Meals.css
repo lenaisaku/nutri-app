@@ -1,0 +1,10 @@
+.meals-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.meals-nav input[type='date'] {
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: #fff;
+  outline: none;
+}
+.meals-nav input[type='date']:focus { border-color: var(--green-600); }
+.meals-nav__label { margin-left: 8px; color: var(--muted); text-transform: capitalize; }

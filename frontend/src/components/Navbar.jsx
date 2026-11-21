@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
-import { ROLE_LABELS, STAFF_ROLES } from '../constants'
+import { ROLE_LABELS, STAFF_ROLES, TRACKING_ROLES } from '../constants'
 import Logo from './Logo'
 import Avatar from './Avatar'
 import './Navbar.css'
@@ -34,6 +34,13 @@ export default function Navbar() {
         <Link to="/"><Logo /></Link>
         <nav className={`navbar__links ${menu ? 'navbar__links--open' : ''}`} onClick={() => setMenu(false)}>
           <NavLink to="/" end>Početna</NavLink>
+          {TRACKING_ROLES.includes(user.role) && (
+            <>
+              <NavLink to="/meals">Dnevnik</NavLink>
+              <NavLink to="/weekly">Nedelja</NavLink>
+            </>
+          )}
+
           {isStaff && <NavLink to="/foods">Namirnice</NavLink>}
           {user.role === 'Admin' && (
             <>
