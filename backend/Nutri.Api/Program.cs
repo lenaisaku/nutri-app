@@ -6,6 +6,7 @@ using Nutri.Api.Auth;
 using Nutri.Api.Configuration;
 using Nutri.Api.Repositories;
 using Nutri.Api.Services;
+using Nutri.Api.Hubs;
 using StackExchange.Redis;
 using Microsoft.Extensions.FileProviders;
 
@@ -55,6 +56,11 @@ builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IFoodRepository, FoodRepository>();
 builder.Services.AddScoped<IMealRepository, RedisMealRepository>();
 builder.Services.AddScoped<IMealService, MealService>();
+builder.Services.AddScoped<IAllergyRepository, AllergyRepository>();
+builder.Services.AddScoped<IAllergyService, AllergyService>();
+builder.Services.AddScoped<IPopularityRepository, RedisPopularityRepository>();
+builder.Services.AddScoped<IPopularityService, PopularityService>();
+builder.Services.AddSignalR();
 builder.Services.AddScoped<ISessionService, SessionService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ILookupRepository, LookupRepository>();
@@ -92,5 +98,5 @@ app.UseStaticFiles(new StaticFileOptions
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
-
+app.MapHub<LiveHub>("/hubs/live");
 app.Run();

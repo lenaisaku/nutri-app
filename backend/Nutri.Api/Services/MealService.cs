@@ -8,15 +8,20 @@ public class MealService : IMealService
 {
     private static readonly string[] MealTypes = { "breakfast", "lunch", "dinner", "snack" };
     private const string DateFormat = "yyyy-MM-dd";
-    private const int MaxDaysBack = 120;   
+    private const int MaxDaysBack = 120;   // isto kao TTL u Redisu
 
     private readonly IMealRepository _meals;
     private readonly IFoodRepository _foods;
+    private readonly IPopularityService _popularity;
+    private readonly ILogger<MealService> _log;
 
-    public MealService(IMealRepository meals, IFoodRepository foods)
+    public MealService(IMealRepository meals, IFoodRepository foods,
+        IPopularityService popularity, ILogger<MealService> log)
     {
         _meals = meals;
         _foods = foods;
+        _popularity = popularity;
+        _log = log;
     }
 
     public async Task<(MealEntryDto?, string?)> AddAsync(string userId, AddMealDto dto)
@@ -34,7 +39,20 @@ public class MealService : IMealService
             "", food.Id, food.Name, dto.Grams, dto.MealType,
             R(food.CaloriesPer100g), R(food.Protein), R(food.Carbs), R(food.Fat));
 
-        return (await _meals.AddAsync(userId, Format(date), entry), null);
+        var dateStr = Format(date);
+        var saved = await _meals.AddAsync(userId, dateStr, entry);
+
+        // rang lista ne sme da obori unos obroka
+        try
+        {
+            await _popularity.RecordAsync(food.Id, food.Name);
+        }
+        catch (Exception ex)
+        {
+            _log.LogWarning(ex, "Greska u rang listi nakon unosa obroka");
+        }
+
+        return (saved, null);
     }
 
     public async Task<(DayDto?, string?)> GetDayAsync(string userId, string date)
@@ -53,7 +71,7 @@ public class MealService : IMealService
         if (!DateOnly.TryParseExact(start, DateFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out var any))
             return (null, "Datum nije u formatu yyyy-MM-dd.");
 
-        
+        // uvek vraca ponedeljak-nedelja, bez obzira koji dan je prosledjen
         var monday = any.AddDays(-(((int)any.DayOfWeek + 6) % 7));
         var dates = Enumerable.Range(0, 7).Select(i => Format(monday.AddDays(i))).ToList();
         return (await _meals.GetRangeStatsAsync(userId, dates), null);

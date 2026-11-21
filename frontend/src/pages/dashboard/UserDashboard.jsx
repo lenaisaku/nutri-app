@@ -6,6 +6,7 @@ import { todayISO } from '../../utils/date'
 import { useDay } from '../../hooks/useDay'
 import StatsGrid from '../../components/StatsGrid'
 import CalorieProgress from '../../components/CalorieProgress'
+import PopularFoods from '../../components/PopularFoods'
 
 export default function UserDashboard({ user }) {
     const [recs, setRecs] = useState([])
@@ -69,6 +70,8 @@ export default function UserDashboard({ user }) {
                     )}
                 </section>
             </div>
+
+            <PopularFoods />
         </>
     )
 }

@@ -116,4 +116,7 @@ saveClientPreferences: (id, data) => req(`/api/clients/${id}/preferences`, 'PUT'
 
 uploadFoodImage: (id, file) => { const fd = new FormData(); fd.append('file', file); return req(`/api/foods/${id}/image`, 'POST', fd) },
 uploadRecipeImage: (id, file) => { const fd = new FormData(); fd.append('file', file); return req(`/api/recipes/${id}/image`, 'POST', fd) },
+
+allergyCheck: foodId => req(`/api/foods/${encodeURIComponent(foodId)}/allergy-check`),
+  popular: (top = 10) => req(`/api/popular?top=${top}`),
 }

@@ -1,0 +1,21 @@
+.popular__head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.popular__head h3 { margin: 0; }
+.popular__list { list-style: none; display: grid; gap: 14px; }
+.popular__list li { display: flex; align-items: center; gap: 12px; }
+.popular__rank {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--green-50);
+  color: var(--green-600);
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+.popular__body { flex: 1; }
+.popular__row { display: flex; justify-content: space-between; margin-bottom: 4px; }
+.popular__count { color: var(--muted); font-size: 0.85rem; }
+.popular__bar { height: 6px; border-radius: 999px; background: var(--green-50); overflow: hidden; }
+.popular__fill { height: 100%; background: var(--green-600); border-radius: 999px; transition: width 0.3s; }

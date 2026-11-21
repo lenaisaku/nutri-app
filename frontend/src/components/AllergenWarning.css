@@ -1,0 +1,12 @@
+.allergen {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 14px 16px;
+  border: 1px solid #fcd34d;
+  border-radius: var(--radius);
+  background: #fffbeb;
+  color: #92400e;
+}
+.allergen p { font-size: 0.9rem; }
+.allergen__label { font-size: 0.85rem; font-weight: 600; }
