@@ -49,6 +49,20 @@ export default function Navbar() {
               <NavLink to="/audit">Dnevnik</NavLink>
             </>
           )}
+
+          <NavLink to="/recipes">Recepti</NavLink>
+          {user.role === 'Nutritionist' && (
+            <>
+              <NavLink to="/clients">Klijenti</NavLink>
+              <NavLink to="/plans">Planovi</NavLink>
+            </>
+          )}
+          {user.role === 'User' && (
+            <>
+              <NavLink to="/advisor">Nutricionista</NavLink>
+              <NavLink to="/my-plans">Moj plan</NavLink>
+            </>
+          )}
         </nav>
       </div>
 

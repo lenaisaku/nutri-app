@@ -72,4 +72,48 @@ export const api = {
   addMeal: data => req('/api/meals', 'POST', data),
   deleteMeal: (date, id) => req(`/api/meals/${date}/${encodeURIComponent(id)}`, 'DELETE'),
 
+  // slične namirnice
+similar: id => req(`/api/foods/${id}/similar`),
+similarSuggestions: id => req(`/api/foods/${id}/similar/suggestions`),
+linkSimilar: (id, otherId, score) => req(`/api/foods/${id}/similar`, 'PUT', { otherId, score }),
+unlinkSimilar: (id, otherId) => req(`/api/foods/${id}/similar/${otherId}`, 'DELETE'),
+
+// recepti
+recipes: (q = '', mine = false, safeOnly = false, page = 1, pageSize = 9) =>
+  req(`/api/recipes?q=${encodeURIComponent(q)}&mine=${mine}&safeOnly=${safeOnly}&page=${page}&pageSize=${pageSize}`),
+recipe: id => req(`/api/recipes/${id}`),
+createRecipe: data => req('/api/recipes', 'POST', data),
+updateRecipe: (id, data) => req(`/api/recipes/${id}`, 'PUT', data),
+deleteRecipe: id => req(`/api/recipes/${id}`, 'DELETE'),
+
+nutritionists: (q = '', page = 1, pageSize = 9) =>
+  req(`/api/advisor/nutritionists?q=${encodeURIComponent(q)}&page=${page}&pageSize=${pageSize}`),
+myAdvisor: () => req('/api/advisor/me'),
+requestAdvisor: id => req(`/api/advisor/request/${id}`, 'POST'),
+leaveAdvisor: () => req('/api/advisor/me', 'DELETE'),
+
+clients: (status = 'active') => req(`/api/clients?status=${status}`),
+acceptClient: id => req(`/api/clients/${id}/accept`, 'POST'),
+rejectClient: id => req(`/api/clients/${id}/reject`, 'POST'),
+removeClient: id => req(`/api/clients/${id}`, 'DELETE'),
+clientProfile: id => req(`/api/clients/${id}/profile`),
+clientWeek: (id, start) => req(`/api/clients/${id}/week?start=${start}`),
+clientDay: (id, date) => req(`/api/clients/${id}/day?date=${date}`),
+clientPlans: id => req(`/api/clients/${id}/plans`),
+
+plans: () => req('/api/plans'),
+myPlans: () => req('/api/plans/mine'),
+plan: id => req(`/api/plans/${id}`),
+createPlan: data => req('/api/plans', 'POST', data),
+updatePlan: (id, data) => req(`/api/plans/${id}`, 'PUT', data),
+deletePlan: id => req(`/api/plans/${id}`, 'DELETE'),
+assignPlan: (id, clientId) => req(`/api/plans/${id}/assign`, 'POST', { clientId }),
+unassignPlan: (id, clientId) => req(`/api/plans/${id}/assign/${clientId}`, 'DELETE'),
+
+clientNote: id => req(`/api/clients/${id}/note`),
+saveClientNote: (id, note) => req(`/api/clients/${id}/note`, 'PUT', { note }),
+saveClientPreferences: (id, data) => req(`/api/clients/${id}/preferences`, 'PUT', data),
+
+uploadFoodImage: (id, file) => { const fd = new FormData(); fd.append('file', file); return req(`/api/foods/${id}/image`, 'POST', fd) },
+uploadRecipeImage: (id, file) => { const fd = new FormData(); fd.append('file', file); return req(`/api/recipes/${id}/image`, 'POST', fd) },
 }

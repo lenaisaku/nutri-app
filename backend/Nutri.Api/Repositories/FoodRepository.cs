@@ -154,13 +154,14 @@ public class FoodRepository : IFoodRepository
 
             var cursor = await tx.RunAsync(
                 $@"MATCH (f:Food) {where}
-               RETURN f.id AS id, f.name AS name, f.caloriesPer100g AS kcal
+               RETURN f.id AS id, f.name AS name, f.caloriesPer100g AS kcal, f.imageUrl AS image
                ORDER BY f.name, f.id SKIP $skip LIMIT $limit",
                 new { q = query, skip = (page - 1) * pageSize, limit = pageSize });
             var records = await cursor.ToListAsync();
 
             var items = records.Select(r => new FoodDto(
-                r["id"].As<string>(), r["name"].As<string>(), Convert.ToDouble(r["kcal"]))).ToList();
+    r["id"].As<string>(), r["name"].As<string>(), Convert.ToDouble(r["kcal"]),
+    r["image"] as string)).ToList();
             return new PagedResult<FoodDto>(items, total, page, pageSize);
         });
     }

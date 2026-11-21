@@ -1,0 +1,5 @@
+.sim__row { gap: 12px; flex-wrap: wrap; }
+.sim__name { flex: 1; min-width: 140px; }
+.sim__score { display: flex; align-items: center; gap: 10px; }
+.sim__score input[type=range] { width: 140px; accent-color: var(--green-600); }
+.sim__hint { margin-top: 8px; }

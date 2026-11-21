@@ -1,0 +1,7 @@
+.rf__wide { grid-column: 1 / -1; }
+.rf__list { margin-top: 12px; }
+.rf__list li { gap: 12px; }
+.rf__right { display: flex; align-items: center; gap: 8px; }
+.rf__grams { width: 80px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 8px; }
+.rf__kcal { min-width: 70px; text-align: right; }
+.rf__empty { margin-top: 12px; }

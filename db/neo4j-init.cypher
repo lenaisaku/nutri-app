@@ -44,3 +44,7 @@ MATCH (f:Food {id:'f4'}), (c:Category {name:'Žitarice'}), (n:Nutrient {name:'Vl
 MATCH (f:Food {id:'f5'}), (c:Category {name:'Mlečni proizvodi'}), (n:Nutrient {name:'Protein'})
   MERGE (f)-[:IN_CATEGORY]->(c) MERGE (f)-[r:CONTAINS]->(n) SET r.amountPer100g=3.3;
 MATCH (a:Food {id:'f3'}), (b:Food {id:'f5'}) MERGE (a)-[s:SIMILAR_TO]->(b) SET s.score=0.8;
+
+CREATE CONSTRAINT recipe_id IF NOT EXISTS FOR (r:Recipe) REQUIRE r.id IS UNIQUE;
+CREATE CONSTRAINT plan_id IF NOT EXISTS FOR (p:Plan) REQUIRE p.id IS UNIQUE;
+CREATE INDEX recipe_name IF NOT EXISTS FOR (r:Recipe) ON (r.name);

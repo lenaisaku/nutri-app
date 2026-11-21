@@ -15,11 +15,12 @@ public class FoodsController : ControllerBase
 {
     private readonly IFoodRepository _foods;
     private readonly IAuditService _audit;
-
-    public FoodsController(IFoodRepository foods, IAuditService audit)
+    private readonly IRecipeRepository _recipes;
+    public FoodsController(IFoodRepository foods, IAuditService audit, IRecipeRepository recipe)
     {
         _foods = foods;
         _audit = audit;
+        _recipes = recipe;
     }
 
     [HttpGet]
@@ -61,6 +62,9 @@ public class FoodsController : ControllerBase
     [Authorize(Roles = Roles.Admin)]
     public async Task<IActionResult> Delete(string id)
     {
+        var used = await _recipes.FoodUsageAsync(id);
+        if (used > 0)
+            return BadRequest(new { message = $"Namirnica se koristi u receptima ili planovima ({used}) i ne može da se obriše" });
         var food = await _foods.GetByIdAsync(id);
         if (food is null) return NotFound();
         await _foods.DeleteAsync(id);

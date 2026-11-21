@@ -17,6 +17,7 @@ const LABELS = {
   LOOKUP_ADDED: 'Šifarnik: dodato',
   LOOKUP_RENAMED: 'Šifarnik: preimenovano',
   LOOKUP_DELETED: 'Šifarnik: obrisano',
+  CLIENT_PREFS_UPDATED: 'Nutricionista izmenio ciljeve/alergije klijenta'
 }
 
 export default function AuditLog() {

@@ -2,8 +2,9 @@ using Nutri.Api.Dtos;
 
 namespace Nutri.Api.Repositories;
 
-public record FoodDto(string Id, string Name, double CaloriesPer100g);
+public record FoodDto(string Id, string Name, double CaloriesPer100g, string? ImageUrl = null);
 public record RecommendationDto(string Name, double Score);
+
 
 public interface IFoodRepository
 {
@@ -16,4 +17,5 @@ public interface IFoodRepository
     Task<FoodDetailDto?> GetByIdAsync(string id);
     Task<bool> UpdateAsync(string id, CreateFoodDto dto);             
     Task<PagedResult<FoodDto>> SearchPagedAsync(string query, int page, int pageSize);
+
 }

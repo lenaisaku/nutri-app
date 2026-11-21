@@ -14,4 +14,4 @@ public record CreateFoodDto(
 
 public record FoodDetailDto(
     string Id, string Name, double CaloriesPer100g, string? Category,
-    double Protein, double Carbs, double Fat, double Fiber, List<string> Allergens);
+    double Protein, double Carbs, double Fat, double Fiber, List<string> Allergens, string? ImageUrl = null);

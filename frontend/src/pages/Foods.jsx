@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '../api'
+import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import Chip from '../components/Chip'
 import { useConfirm } from '../components/ConfirmDialog'
 import './Foods.css'
 import Pagination from '../components/Pagination'
-
+import './Nutri.css'
+import ImagePicker from '../components/ImagePicker'
+import Thumb from '../components/Thumb'
 const PAGE_SIZE = 5
 const empty = { name: '', kcal: '', category: '', protein: '', carbs: '', fat: '', fiber: '' }
 const NUTRIENTS = [
@@ -18,6 +21,8 @@ const num = v => (v === '' ? 0 : Number(v))
 const toggle = (list, name) => (list.includes(name) ? list.filter(x => x !== name) : [...list, name])
 
 export default function Foods() {
+  const [file, setFile] = useState(null)
+  const [imageUrl, setImageUrl] = useState(null)
   const { user } = useAuth()
   const [foods, setFoods] = useState([])
   const [q, setQ] = useState('')
@@ -48,6 +53,8 @@ export default function Foods() {
 
   function reset() {
     setEditId(null)
+    setFile(null)
+    setImageUrl(null)
     setForm(empty)
     setAllergens([])
   }
@@ -66,6 +73,8 @@ export default function Foods() {
         fiber: d.fiber,
       })
       setAllergens(d.allergens)
+      setImageUrl(d.imageUrl ?? null);
+      setFile(null)
       setEditId(food.id)
       window.scrollTo({ top: 0, behavior: 'smooth' })
     } catch (err) {
@@ -87,7 +96,10 @@ export default function Foods() {
       allergens,
     }
     try {
+      let foodId = editId
       if (editId) await api.updateFood(editId, payload)
+      else foodId = (await api.createFood(payload)).id
+      if (file) await api.uploadFoodImage(foodId, file)
       else await api.createFood(payload)
       setMsg({ type: 'ok', text: editId ? 'Namirnica je izmenjena.' : 'Namirnica je dodata.' })
       reset()
@@ -137,6 +149,10 @@ export default function Foods() {
               {lookups.categories.map(c => <option key={c} value={c}>{c}</option>)}
             </select>
           </label>
+          <div className="field">
+            <span>Slika namirnice</span>
+            <ImagePicker url={imageUrl} file={file} onChange={setFile} />
+          </div>
           {NUTRIENTS.map(n => (
             <label className="field" key={n.key}>
               <span>{n.label}</span>
@@ -144,7 +160,6 @@ export default function Foods() {
             </label>
           ))}
         </div>
-
         <h4 className="foods__sub">Alergeni</h4>
         <div className="chips">
           {lookups.allergens.map(a => (
@@ -172,16 +187,18 @@ export default function Foods() {
           <div className="table-wrap">
             <table className="table">
               <thead>
-                <tr><th>Naziv</th><th>kcal / 100 g</th><th></th></tr>
+                <tr><th></th><th>Naziv</th><th>kcal / 100 g</th><th></th></tr>
               </thead>
               <tbody>
                 {data.items.map(f => (
                   <tr key={f.id}>
+                    <td><Thumb src={f.imageUrl} alt={f.name} /></td>
                     <td>{f.name}</td>
                     <td>{f.caloriesPer100g}</td>
                     <td>
                       <div className="row-actions">
                         <button className="btn btn--ghost btn--sm" onClick={() => startEdit(f)}>Izmeni</button>
+                        <Link className="btn btn--ghost btn--sm link-btn" to={`/foods/${f.id}/similar`}>Slične</Link>
                         {user.role === 'Admin' && (
                           <button className="btn btn--danger btn--sm" onClick={() => remove(f)}>Obriši</button>
                         )}
