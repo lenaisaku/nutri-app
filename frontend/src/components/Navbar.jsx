@@ -4,6 +4,7 @@ import { useAuth } from '../auth/AuthContext'
 import { ROLE_LABELS, STAFF_ROLES, TRACKING_ROLES } from '../constants'
 import Logo from './Logo'
 import Avatar from './Avatar'
+import NotificationBell from './NotificationBell'
 import './Navbar.css'
 
 export default function Navbar() {
@@ -42,10 +43,11 @@ export default function Navbar() {
           )}
 
           {isStaff && <NavLink to="/foods">Namirnice</NavLink>}
+          {isStaff && <NavLink to="/codebooks">Šifarnici</NavLink>}
           {user.role === 'Admin' && (
             <>
               <NavLink to="/users">Korisnici</NavLink>
-              <NavLink to="/codebooks">Šifarnici</NavLink>
+              <NavLink to="/system">Sistem</NavLink>
               <NavLink to="/audit">Dnevnik</NavLink>
             </>
           )}
@@ -65,25 +67,27 @@ export default function Navbar() {
           )}
         </nav>
       </div>
+      <div className='navbar__actions'>
+        <NotificationBell></NotificationBell>
+        <div className="navbar__profile" ref={ref}>
+          <button className="navbar__trigger" onClick={() => setOpen(o => !o)}>
+            <Avatar user={user} />
+            <span className="navbar__name">{user.name}</span>
+            <span className="navbar__caret">▾</span>
+          </button>
 
-      <div className="navbar__profile" ref={ref}>
-        <button className="navbar__trigger" onClick={() => setOpen(o => !o)}>
-          <Avatar user={user} />
-          <span className="navbar__name">{user.name}</span>
-          <span className="navbar__caret">▾</span>
-        </button>
-
-        {open && (
-          <div className="dropdown">
-            <div className="dropdown__head">
-              <strong>{user.name}</strong>
-              <span>{user.email}</span>
-              <span className="badge">{ROLE_LABELS[user.role]}</span>
+          {open && (
+            <div className="dropdown">
+              <div className="dropdown__head">
+                <strong>{user.name}</strong>
+                <span>{user.email}</span>
+                <span className="badge">{ROLE_LABELS[user.role]}</span>
+              </div>
+              <Link to="/profile" onClick={() => setOpen(false)}>Podešavanje profila</Link>
+              <button onClick={logout}>Odjava</button>
             </div>
-            <Link to="/profile" onClick={() => setOpen(false)}>Podešavanje profila</Link>
-            <button onClick={logout}>Odjava</button>
-          </div>
-        )}
+          )}
+        </div>
       </div>
     </header>
   )

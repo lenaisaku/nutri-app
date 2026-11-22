@@ -21,9 +21,10 @@ public class ClientsController : ApiBase
     private readonly IPlanRepository _plans;
     private readonly IUserRepository _users;
     private readonly IAuditService _audit;
+    private readonly INotificationService _notify;
 
     public ClientsController(IAdvisoryRepository adv, IProfileService profiles,
-        IMealRepository meals, IPlanRepository plans, IUserRepository users, IAuditService audit)
+        IMealRepository meals, IPlanRepository plans, IUserRepository users, IAuditService audit, INotificationService notify)
     {
         _adv = adv;
         _profiles = profiles;
@@ -31,6 +32,7 @@ public class ClientsController : ApiBase
         _plans = plans;
         _users = users;
         _audit = audit;
+        _notify = notify;
     }
 
     private Task<bool> IsMine(string clientId) => _adv.IsActiveClientAsync(User.GetUserId(), clientId);
@@ -42,13 +44,22 @@ public class ClientsController : ApiBase
             : BadRequest(new { message = "status mora biti active ili pending" });
 
     [HttpPost("{id}/accept")]
-    public async Task<IActionResult> Accept(string id) =>
-        await _adv.RespondAsync(User.GetUserId(), id, true) ? NoContent() : NotFound();
+    public async Task<IActionResult> Accept(string id)
+    {
+        if (!await _adv.RespondAsync(User.GetUserId(), id, true)) return NotFound();
+        await _notify.SendAsync(id, "advisor", "Zahtev prihvaćen",
+            "Nutricionista je prihvatio tvoj zahtev za saradnju.", "/advisor");
+        return NoContent();
+    }
 
     [HttpPost("{id}/reject")]
-    public async Task<IActionResult> Reject(string id) =>
-        await _adv.RespondAsync(User.GetUserId(), id, false) ? NoContent() : NotFound();
-
+    public async Task<IActionResult> Reject(string id)
+    {
+        if (!await _adv.RespondAsync(User.GetUserId(), id, false)) return NotFound();
+        await _notify.SendAsync(id, "advisor", "Zahtev odbijen",
+            "Nutricionista trenutno ne može da prihvati tvoj zahtev. Izaberi drugog.", "/advisor");
+        return NoContent();
+    }
     [HttpDelete("{id}")]
     public async Task<IActionResult> Remove(string id) =>
         await _adv.RemoveAsync(User.GetUserId(), id) ? NoContent() : NotFound();

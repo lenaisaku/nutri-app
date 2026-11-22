@@ -26,6 +26,7 @@ import Nutritionists from './pages/Nutritionists'
 import MyPlans from './pages/MyPlans'
 import { ConfirmProvider } from './components/ConfirmDialog'
 import { STAFF_ROLES,ROLE_LABELS, TRACKING_ROLES } from './constants'
+import System from './pages/System'
 
 function AppRoutes() {
   const { user, setUser, loading } = useAuth()
@@ -50,10 +51,11 @@ function AppRoutes() {
 
         <Route element={<ProtectedRoute roles={STAFF_ROLES} />}>
           <Route path="/foods" element={<Foods />} />
+                  <Route path="/codebooks" element={<Codebooks />} />
         </Route>
         <Route element={<ProtectedRoute roles={['Admin']} />}>
           <Route path="/users" element={<Users />} />
-          <Route path="/codebooks" element={<Codebooks />} />
+  
           <Route path="/audit" element={<AuditLog />} />
         </Route>
 

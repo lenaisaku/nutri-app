@@ -78,6 +78,11 @@ builder.Services.AddScoped<IPlanRepository, PlanRepository>();
 builder.Services.AddScoped<IPlanService, PlanService>();
 builder.Services.AddScoped<IImageRepository, ImageRepository>();
 builder.Services.AddScoped<IImageService, ImageService>();
+builder.Services.AddScoped<INotificationService, NotificationService>();
+builder.Services.AddScoped<IEventPublisher, RedisEventPublisher>();
+builder.Services.AddScoped<IMonitorService, MonitorService>();
+builder.Services.AddHostedService<MealEventsWorker>();
+builder.Services.AddHostedService<NotificationRelay>();
 builder.Services
     .AddAuthentication(SessionAuthHandler.Scheme)
     .AddScheme<AuthenticationSchemeOptions, SessionAuthHandler>(SessionAuthHandler.Scheme, null);

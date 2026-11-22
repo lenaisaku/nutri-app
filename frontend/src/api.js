@@ -58,11 +58,10 @@ export const api = {
   getFood: id => req(`/api/foods/${id}`),
   updateFood: (id, data) => req(`/api/foods/${id}`, 'PUT', data),
 
-  adminLookups: kind => req(`/api/admin/lookups/${kind}`),
-  addLookup: (kind, name, nutrients) => req(`/api/admin/lookups/${kind}`, 'POST', { name, nutrients }),
-  renameLookup: (kind, oldName, name) =>
-    req(`/api/admin/lookups/${kind}/${encodeURIComponent(oldName)}`, 'PUT', { name }),
-  deleteLookup: (kind, name) => req(`/api/admin/lookups/${kind}/${encodeURIComponent(name)}`, 'DELETE'),
+  adminLookups: kind => req(`/api/codebooks/${kind}`),
+addLookup: (kind, name, nutrients) => req(`/api/codebooks/${kind}`, 'POST', { name, nutrients }),
+renameLookup: (kind, oldName, name) => req(`/api/codebooks/${kind}/${encodeURIComponent(oldName)}`, 'PUT', { name }),
+deleteLookup: (kind, name) => req(`/api/codebooks/${kind}/${encodeURIComponent(name)}`, 'DELETE'),
   audit: (page = 1, pageSize = 15) => req(`/api/admin/audit?page=${page}&pageSize=${pageSize}`),
   setRole: (id, role) => req(`/api/users/${id}/role`, 'PUT', { role }),
   adminStats: () => req('/api/users/stats'),
@@ -119,4 +118,18 @@ uploadRecipeImage: (id, file) => { const fd = new FormData(); fd.append('file', 
 
 allergyCheck: foodId => req(`/api/foods/${encodeURIComponent(foodId)}/allergy-check`),
   popular: (top = 10) => req(`/api/popular?top=${top}`),
+
+notifications: () => req('/api/notifications'),
+markNotificationsRead: () => req('/api/notifications/read', 'POST'),
+clearNotifications: () => req('/api/notifications', 'DELETE'),
+
+messageClient: (id, text) => req(`/api/messages/to-client/${id}`, 'POST', { text }),
+messageAdvisor: text => req('/api/messages/to-advisor', 'POST', { text }),
+
+sessions: () => req('/api/admin/monitor/sessions'),
+revokeSessions: userId => req(`/api/admin/monitor/sessions/${userId}`, 'DELETE'),
+eventMonitor: () => req('/api/admin/monitor/events'),
+announce: (title, body, role) => req('/api/admin/announcements', 'POST', { title, body, role }),
+
+replyTo: (userId, text) => req(`/api/messages/reply/${userId}`, 'POST', { text }),
 }

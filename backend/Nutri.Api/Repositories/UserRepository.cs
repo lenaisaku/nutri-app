@@ -202,4 +202,17 @@ public class UserRepository : IUserRepository
 
     private static double? Dbl(INode n, string key) =>
         n.Properties.TryGetValue(key, out var v) && v is not null ? Convert.ToDouble(v) : null;
+
+public async Task<List<string>> GetIdsAsync(string role)
+{
+    await using var session = _driver.AsyncSession();
+    return await session.ExecuteReadAsync(async tx =>
+    {
+        var c = await tx.RunAsync(
+            @"MATCH (u:User)
+              WHERE ($role = '' OR coalesce(u.role,'User') = $role) AND coalesce(u.blocked,false) = false
+              RETURN u.id AS id", new { role });
+        return (await c.ToListAsync()).Select(r => r["id"].As<string>()).ToList();
+    });
+}
 }

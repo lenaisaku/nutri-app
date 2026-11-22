@@ -4,7 +4,7 @@ import Avatar from '../components/Avatar'
 import Pagination from '../components/Pagination'
 import { useConfirm } from '../components/ConfirmDialog'
 import './Nutri.css'
-
+import MessageBox from '../components/MessageBox'
 const PAGE_SIZE = 9
 
 export default function Nutritionists() {
@@ -72,6 +72,10 @@ export default function Nutritionists() {
           </button>
         </section>
       )}
+      {advisor?.status === 'active' && (
+  <MessageBox title="Poruka nutricionisti" hint="Nutricionista dobija obaveštenje."
+    onSend={t => api.messageAdvisor(t)} />
+)}
 
       <h2 className="cd__title">Nutricionisti</h2>
       <div className="toolbar">

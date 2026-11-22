@@ -14,14 +14,15 @@ public class MealService : IMealService
     private readonly IFoodRepository _foods;
     private readonly IPopularityService _popularity;
     private readonly ILogger<MealService> _log;
-
+    private readonly IEventPublisher _events;
     public MealService(IMealRepository meals, IFoodRepository foods,
-        IPopularityService popularity, ILogger<MealService> log)
+        IPopularityService popularity, ILogger<MealService> log, IEventPublisher events)
     {
         _meals = meals;
         _foods = foods;
         _popularity = popularity;
         _log = log;
+        _events = events;
     }
 
     public async Task<(MealEntryDto?, string?)> AddAsync(string userId, AddMealDto dto)
@@ -41,11 +42,11 @@ public class MealService : IMealService
 
         var dateStr = Format(date);
         var saved = await _meals.AddAsync(userId, dateStr, entry);
-
-        // rang lista ne sme da obori unos obroka
+        await _events.PublishMealAsync(userId, dto.Date, dto.FoodId);
         try
         {
             await _popularity.RecordAsync(food.Id, food.Name);
+
         }
         catch (Exception ex)
         {

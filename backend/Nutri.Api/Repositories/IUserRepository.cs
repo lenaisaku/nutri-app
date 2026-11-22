@@ -23,4 +23,6 @@ public interface IUserRepository
 
 Task<PagedResult<User>> SearchAsync(string q, string role, int page, int pageSize);    Task SetBlockedAsync(string id, bool blocked);
     Task DeleteAsync(string id);
+
+    Task<List<string>> GetIdsAsync(string role);
 }

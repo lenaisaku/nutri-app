@@ -3,6 +3,7 @@ import { api } from '../api'
 import Chip from '../components/Chip'
 import { useConfirm } from '../components/ConfirmDialog'
 import './Codebooks.css'
+import { useAuth } from '../auth/AuthContext'
 
 const KINDS = [
   { key: 'allergens', label: 'Alergeni' },
@@ -13,6 +14,8 @@ const NUTRIENTS = ['Protein', 'Ugljeni hidrati', 'Masti', 'Vlakna']
 const toggle = (list, name) => (list.includes(name) ? list.filter(x => x !== name) : [...list, name])
 
 export default function Codebooks() {
+  const { user } = useAuth()
+  const isAdmin = user.role === 'Admin'
   const [kind, setKind] = useState('allergens')
   const [items, setItems] = useState([])
   const [name, setName] = useState('')
@@ -72,7 +75,7 @@ export default function Codebooks() {
   return (
     <>
       <h1>Šifarnici</h1>
-      <p className="page__subtitle">Alergeni, ciljevi i kategorije koje korisnici i namirnice koriste.</p>
+      <p className="page__subtitle">{isAdmin ? 'Alergeni, ciljevi i kategorije...' : 'Možeš da dodaš novu stavku. Izmenu i brisanje radi administrator.'}</p>
 
       <div className="tabs">
         {KINDS.map(k => (
@@ -128,19 +131,21 @@ export default function Codebooks() {
                   </td>
                   <td>{i.used}</td>
                   <td>
-                    <div className="row-actions">
-                      {editing?.name === i.name ? (
-                        <>
-                          <button className="btn btn--sm" onClick={saveRename}>Sačuvaj</button>
-                          <button className="btn btn--ghost btn--sm" onClick={() => setEditing(null)}>Otkaži</button>
-                        </>
-                      ) : (
-                        <>
-                          <button className="btn btn--ghost btn--sm" onClick={() => setEditing({ name: i.name, value: i.name })}>Preimenuj</button>
-                          <button className="btn btn--outline-danger btn--sm" disabled={i.used > 0} onClick={() => remove(i)}>Obriši</button>
-                        </>
-                      )}
-                    </div>
+                    {isAdmin && (
+                      <div className="row-actions">
+                        {editing?.name === i.name ? (
+                          <>
+                            <button className="btn btn--sm" onClick={saveRename}>Sačuvaj</button>
+                            <button className="btn btn--ghost btn--sm" onClick={() => setEditing(null)}>Otkaži</button>
+                          </>
+                        ) : (
+                          <>
+                            <button className="btn btn--ghost btn--sm" onClick={() => setEditing({ name: i.name, value: i.name })}>Preimenuj</button>
+                            <button className="btn btn--outline-danger btn--sm" disabled={i.used > 0} onClick={() => remove(i)}>Obriši</button>
+                          </>
+                        )}
+                      </div>
+                    )}
                   </td>
                 </tr>
               ))}

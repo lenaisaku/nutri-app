@@ -9,13 +9,14 @@ public class AdminService : IAdminService
     private readonly ISessionService _sessions;
     private readonly IAuditService _audit;
     private readonly IWebHostEnvironment _env;
-
-    public AdminService(IUserRepository users, ISessionService sessions, IAuditService audit, IWebHostEnvironment env)
+    private readonly INotificationService _notify;
+    public AdminService(IUserRepository users, ISessionService sessions, IAuditService audit, IWebHostEnvironment env, INotificationService notify)
     {
         _users = users;
         _sessions = sessions;
         _audit = audit;
         _env = env;
+        _notify = notify;
     }
 
     public async Task<string?> ChangeRoleAsync(string actorId, string userId, string role)
@@ -45,6 +46,10 @@ public class AdminService : IAdminService
         await _users.SetRoleAsync(userId, newRole);
         await _sessions.SetRoleAsync(userId, newRole);
         await _audit.LogAsync(actorId, action, user.Email);
+        await _notify.SendAsync(userId, "advisor",
+    newRole == Roles.Nutritionist ? "Nalog odobren" : "Nalog nije odobren",
+    newRole == Roles.Nutritionist ? "Administrator je odobrio tvoj nalog nutricioniste." : "Zahtev za nalog nutricioniste je odbijen.",
+    "/");
         return null;
     }
 
@@ -66,7 +71,7 @@ public class AdminService : IAdminService
 
         await _sessions.RevokeAllAsync(userId);
         await _users.DeleteAsync(userId);
-
+        await _notify.ClearAsync(userId);
         if (!string.IsNullOrEmpty(user.AvatarUrl))
         {
             var file = Path.Combine(_env.ContentRootPath, "uploads", "avatars", Path.GetFileName(user.AvatarUrl));

@@ -8,11 +8,12 @@ public class PlanService : IPlanService
 {
     private readonly IPlanRepository _plans;
     private readonly IAdvisoryRepository _adv;
-
-    public PlanService(IPlanRepository plans, IAdvisoryRepository adv)
+    private readonly INotificationService _notify;
+    public PlanService(IPlanRepository plans, IAdvisoryRepository adv, INotificationService notify)
     {
         _plans = plans;
         _adv = adv;
+        _notify = notify;
     }
 
     public async Task<(PlanDetailDto? Value, string? Error)> GetAsync(string userId, string id)
@@ -54,8 +55,9 @@ public class PlanService : IPlanService
     {
         var guard = await Owner(authorId, id);
         if (guard is not null) return guard;
-        if (!await _adv.IsActiveClientAsync(authorId, clientId)) return "Korisnik nije tvoj klijent";
-        return await _plans.AssignAsync(id, clientId) ? null : Err.NotFound;
+        if (!await _plans.AssignAsync(id, clientId)) return Err.NotFound;
+await _notify.SendAsync(clientId, "plan", "Novi plan ishrane", "Nutricionista ti je dodelio plan ishrane.", "/my-plans");
+return null;
     }
 
     public async Task<string?> UnassignAsync(string authorId, string id, string clientId) =>

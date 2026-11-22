@@ -1,0 +1,10 @@
+.systabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+.systabs__tab {
+  padding: 8px 18px; border: 1px solid var(--border); border-radius: 999px;
+  background: #fff; cursor: pointer; font-weight: 500;
+}
+.systabs__tab--on { background: var(--green-600); border-color: var(--green-600); color: #fff; }
+.sys__right { text-align: right !important; }
+.sys__mono { font-family: monospace; }
+.sys__form { display: grid; gap: 14px; max-width: 560px; }
+.stack { display: grid; gap: 16px; }
