@@ -5,6 +5,7 @@ import { ROLE_LABELS, STAFF_ROLES, TRACKING_ROLES } from '../constants'
 import Logo from './Logo'
 import Avatar from './Avatar'
 import NotificationBell from './NotificationBell'
+import ChatBadge from './ChatBadge'
 import './Navbar.css'
 
 export default function Navbar() {
@@ -41,14 +42,16 @@ export default function Navbar() {
               <NavLink to="/weekly">Nedelja</NavLink>
             </>
           )}
-
+          {(user.role === 'User' || user.role === 'Nutritionist') && (
+  <NavLink to="/chat">Poruke <ChatBadge /></NavLink>
+)}
           {isStaff && <NavLink to="/foods">Namirnice</NavLink>}
           {isStaff && <NavLink to="/codebooks">Šifarnici</NavLink>}
           {user.role === 'Admin' && (
             <>
               <NavLink to="/users">Korisnici</NavLink>
               <NavLink to="/system">Sistem</NavLink>
-              <NavLink to="/audit">Dnevnik</NavLink>
+              <NavLink to="/audit">Dnevnik akcija</NavLink>
             </>
           )}
 

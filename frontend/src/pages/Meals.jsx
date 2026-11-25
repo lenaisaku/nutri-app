@@ -6,6 +6,8 @@ import StatsGrid from '../components/StatsGrid'
 import CalorieProgress from '../components/CalorieProgress'
 import MealForm from '../components/MealForm'
 import MealList from '../components/MealList'
+import PlanSuggestions from '../components/PlanSuggestions'
+import RecipeQuickAdd from '../components/RecipeQuickAdd'
 import './Meals.css'
 
 export default function Meals() {
@@ -33,6 +35,9 @@ export default function Meals() {
 
       <StatsGrid totals={day.totals} />
       <CalorieProgress eaten={day.totals.calories} goal={goal} />
+
+      <PlanSuggestions date={date} meals={day.meals} onAdd={add} />
+<RecipeQuickAdd onAdd={add} />
 
       <MealForm onAdd={add} />
 

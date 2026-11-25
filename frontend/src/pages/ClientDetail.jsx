@@ -7,7 +7,6 @@ import PlanView from '../components/PlanView'
 import Avatar from '../components/Avatar'
 import BmiCard from '../components/BmiCard'
 import WeeklyOverview from '../components/WeeklyOverview'
-import MessageBox from '../components/MessageBox'
 import ClientPreferences from '../components/ClientPreferences'
 import ClientNote from '../components/ClientNote'
 import './Nutri.css'
@@ -114,11 +113,11 @@ export default function ClientDetail() {
       </div>
 
       <div className="stack cd__gap">
-        <MessageBox
-          title="Poruka klijentu"
-          hint="Klijent dobija obaveštenje odmah, uživo."
-          onSend={t => api.messageClient(id, t)}
-        />
+        <section className="card">
+  <h3>Poruke</h3>
+  <p className="muted">Razgovaraj sa klijentom, odgovori stižu uživo.</p>
+  <Link className="btn cd__gap link-btn" to={`/chat/${id}`}>Otvori razgovor</Link>
+</section>
         <ClientPreferences key={id} clientId={id} goals={profile.goals} allergens={profile.allergens} />
         <ClientNote clientId={id} />
       </div>

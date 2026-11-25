@@ -83,6 +83,7 @@ builder.Services.AddScoped<IEventPublisher, RedisEventPublisher>();
 builder.Services.AddScoped<IMonitorService, MonitorService>();
 builder.Services.AddHostedService<MealEventsWorker>();
 builder.Services.AddHostedService<NotificationRelay>();
+builder.Services.AddScoped<IChatService, ChatService>();
 builder.Services
     .AddAuthentication(SessionAuthHandler.Scheme)
     .AddScheme<AuthenticationSchemeOptions, SessionAuthHandler>(SessionAuthHandler.Scheme, null);

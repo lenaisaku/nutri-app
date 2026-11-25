@@ -15,10 +15,6 @@ export default function NotificationBell() {
   const [open, setOpen] = useState(false)
   const [toast, setToast] = useState(null)
 
-  const [replyTo, setReplyTo] = useState(null)
-  const [replyText, setReplyText] = useState('')
-  const [sent, setSent] = useState(null)
-
   const load = useCallback(() => api.notifications().then(setData).catch(() => {}), [])
   useEffect(() => { load() }, [load])
 
@@ -46,7 +42,6 @@ export default function NotificationBell() {
       api.markNotificationsRead().catch(() => {})
       setData(d => ({ ...d, unread: 0 }))
     }
-    setReplyTo(null)
   }
 
   async function clear() {
@@ -57,19 +52,6 @@ export default function NotificationBell() {
   function go(n) {
     setOpen(false)
     if (n.link) nav(n.link)
-  }
-
-  async function sendReply(n) {
-    const text = replyText.trim()
-    if (!text) return
-    try {
-      await api.replyTo(n.fromId, text)
-      setSent(n.id)
-      setReplyTo(null)
-      setReplyText('')
-    } catch (e) {
-      alert(e.message)
-    }
   }
 
   return (
@@ -85,7 +67,6 @@ export default function NotificationBell() {
             <strong>Obaveštenja</strong>
             {data.items.length > 0 && <button className="link" onClick={clear}>Obriši sva</button>}
           </div>
-
           {data.items.length === 0 ? (
             <p className="empty bell__empty">Nema obaveštenja.</p>
           ) : (
@@ -100,29 +81,6 @@ export default function NotificationBell() {
                       <small>{when(n.time)}</small>
                     </span>
                   </button>
-
-                  {n.type === 'message' && n.fromId && (
-                    <div className="bell__reply">
-                      {replyTo === n.id ? (
-                        <>
-                          <textarea
-                            rows={2} maxLength={1000} autoFocus
-                            placeholder="Tvoj odgovor..."
-                            value={replyText}
-                            onChange={e => setReplyText(e.target.value)}
-                          />
-                          <div className="bell__reply-actions">
-                            <button className="btn btn--sm" disabled={!replyText.trim()} onClick={() => sendReply(n)}>Pošalji</button>
-                            <button className="btn btn--ghost btn--sm" onClick={() => setReplyTo(null)}>Otkaži</button>
-                          </div>
-                        </>
-                      ) : sent === n.id ? (
-                        <span className="muted">Odgovor je poslat.</span>
-                      ) : (
-                        <button className="link" onClick={() => { setReplyTo(n.id); setReplyText('') }}>Odgovori</button>
-                      )}
-                    </div>
-                  )}
                 </li>
               ))}
             </ul>

@@ -1,0 +1,9 @@
+.sug__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.sug__select { padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px; background: #fff; }
+.sug__note { margin: 8px 0; }
+.sug__group { margin-top: 14px; }
+.sug__type { display: block; margin-bottom: 4px; color: var(--green-700); font-size: 0.85rem; text-transform: uppercase; }
+.sug__tag { margin-left: 6px; }
+.sug__form { margin-top: 12px; }
+.sug__recipe { display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; }
+.sug__recipe:hover span { color: var(--green-600); }

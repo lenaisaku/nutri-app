@@ -68,12 +68,3 @@
   .bell__panel { position: fixed; left: 12px; right: 12px; top: 60px; width: auto; }
   .toast { left: 12px; right: 12px; bottom: 12px; max-width: none; }
 }
-
-.bell__reply { padding: 0 16px 12px 66px; border-bottom: 1px solid var(--border); display: grid; gap: 8px; }
-.bell__reply textarea {
-  width: 100%; padding: 8px 10px; resize: vertical;
-  border: 1px solid var(--border); border-radius: 8px; font: inherit; outline: none;
-}
-.bell__reply textarea:focus { border-color: var(--green-600); }
-.bell__reply-actions { display: flex; gap: 8px; }
-.bell__reply .link { justify-self: start; padding: 0; }

@@ -123,13 +123,20 @@ notifications: () => req('/api/notifications'),
 markNotificationsRead: () => req('/api/notifications/read', 'POST'),
 clearNotifications: () => req('/api/notifications', 'DELETE'),
 
-messageClient: (id, text) => req(`/api/messages/to-client/${id}`, 'POST', { text }),
-messageAdvisor: text => req('/api/messages/to-advisor', 'POST', { text }),
+//messageClient: (id, text) => req(`/api/messages/to-client/${id}`, 'POST', { text }),
+//messageAdvisor: text => req('/api/messages/to-advisor', 'POST', { text }),
 
 sessions: () => req('/api/admin/monitor/sessions'),
 revokeSessions: userId => req(`/api/admin/monitor/sessions/${userId}`, 'DELETE'),
 eventMonitor: () => req('/api/admin/monitor/events'),
 announce: (title, body, role) => req('/api/admin/announcements', 'POST', { title, body, role }),
 
-replyTo: (userId, text) => req(`/api/messages/reply/${userId}`, 'POST', { text }),
+//replyTo: (userId, text) => req(`/api/messages/reply/${userId}`, 'POST', { text }),
+
+chatPartners: () => req('/api/chat/partners'),
+chatUnread: () => req('/api/chat/unread'),
+chatMessages: id => req(`/api/chat/${id}`),
+sendChat: (id, text) => req(`/api/chat/${id}`, 'POST', { text }),
+chatRead: id => req(`/api/chat/${id}/read`, 'POST'),
+
 }

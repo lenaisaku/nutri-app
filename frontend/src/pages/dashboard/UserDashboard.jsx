@@ -7,6 +7,8 @@ import { useDay } from '../../hooks/useDay'
 import StatsGrid from '../../components/StatsGrid'
 import CalorieProgress from '../../components/CalorieProgress'
 import PopularFoods from '../../components/PopularFoods'
+import PlanSuggestions from '../../components/PlanSuggestions'
+import RecipesForYou from '../../components/RecipesForYou'
 
 export default function UserDashboard({ user }) {
     const [recs, setRecs] = useState([])
@@ -34,7 +36,8 @@ export default function UserDashboard({ user }) {
             </StatsGrid>
 
             <CalorieProgress eaten={day.totals.calories} goal={profile?.dailyCalorieGoal} />
-
+<PlanSuggestions date={todayISO()} />
+<RecipesForYou />
             <div className="grid grid--2">
                 <section className="card">
                     <h3>Današnji obroci</h3>

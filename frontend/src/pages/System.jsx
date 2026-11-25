@@ -11,7 +11,6 @@ const TABS = [
   { key: 'announce', label: 'Obaveštenje' },
 ]
 
-// ponavlja ucitavanje na svakih 5 s
 function usePolling(fn) {
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
