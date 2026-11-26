@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api'
 import { MEAL_TYPES } from '../constants'
+import AudienceTags from '../components/AudienceTags'
+import AudiencePicker from './AudiencePicker'
 import './Suggestions.css'
 
 export default function RecipeQuickAdd({ onAdd }) {
@@ -32,6 +34,7 @@ export default function RecipeQuickAdd({ onAdd }) {
           foodId: ing.foodId,
           grams: Math.min(5000, Math.max(1, Math.round((ing.grams * Number(portions)) / r.servings))),
           mealType,
+          source: `Recept: ${r.name}`
         })
       }
       setMsg({ type: 'ok', text: `Dodato: ${r.name}.` })

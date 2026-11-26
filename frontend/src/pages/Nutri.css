@@ -42,3 +42,8 @@ a.tile:hover { border-color: var(--green-600); }
 .nu__head { border-bottom: none; padding: 0; }
 
 .foods__sub { margin: 20px 0 10px; font-size: 0.95rem; }
+
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.badge--ok { background: #dcfce7; color: #15803d; }
+.badge--mine { background: var(--green-600); color: #fff; }
+.aud { margin-top: 16px; }

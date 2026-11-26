@@ -6,6 +6,8 @@ import { useConfirm } from '../components/ConfirmDialog'
 import Thumb from '../components/Thumb'
 import ImagePicker from '../components/ImagePicker'
 import './Nutri.css'
+import AudiencePicker from '../components/AudiencePicker'
+import AudienceTags from '../components/AudienceTags'
 
 export default function RecipeDetail() {
   const { id } = useParams()
@@ -53,6 +55,7 @@ export default function RecipeDetail() {
       <div className="page-top">
         <div>
           <h1>{r.name}</h1>
+          <AudienceTags goals={r.goals} safeFor={r.safeFor} />
           <p className="page__subtitle">Autor: {r.authorName} · {r.servings} {r.servings === 1 ? 'porcija' : 'porcija'}</p>
         </div>
         {canEdit && (

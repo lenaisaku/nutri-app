@@ -4,6 +4,9 @@ import { api } from '../api'
 import { DAY_NAMES, MEAL_TYPES } from '../constants'
 import FoodPicker from '../components/FoodPicker'
 import PlanView from '../components/PlanView'
+import AudiencePicker from '../components/AudiencePicker'
+import AudienceTags from '../components/AudienceTags'
+
 import './Nutri.css'
 
 export default function PlanEditor() {
@@ -16,7 +19,8 @@ export default function PlanEditor() {
     const [loading, setLoading] = useState(!!id)
     const [saving, setSaving] = useState(false)
     const [msg, setMsg] = useState(null)
-
+    const [goals, setGoals] = useState([])
+const [safeFor, setSafeFor] = useState([])
     const [day, setDay] = useState(1)
     const [mealType, setMealType] = useState('breakfast')
     const [kind, setKind] = useState('food')   
@@ -33,6 +37,8 @@ export default function PlanEditor() {
             setName(p.name)
             setNotes(p.notes ?? '')
             setItems(p.items)
+            setGoals(p.goals ?? [])
+            setSafeFor(p.safeFor ?? [])
         }).catch(e => setMsg({ type: 'error', text: e.message })).finally(() => setLoading(false))
     }, [id])
 
@@ -72,6 +78,8 @@ export default function PlanEditor() {
         if (items.length === 0) return setMsg({ type: 'error', text: 'Dodaj bar jednu stavku u plan.' })
         const payload = {
             name,
+            goals,
+            safeFor,
             notes: notes || null,
             items: items.map(i => ({
                 day: i.day, mealType: i.mealType, foodId: i.foodId ?? null, recipeId: i.recipeId ?? null, amount: Number(i.amount),
@@ -114,6 +122,7 @@ export default function PlanEditor() {
                             <span>Napomena</span>
                             <input value={notes} onChange={e => setNotes(e.target.value)} maxLength={1000} />
                         </label>
+                        <AudiencePicker goals={goals} safeFor={safeFor} onGoals={setGoals} onSafeFor={setSafeFor} />
                     </div>
                 </section>
 

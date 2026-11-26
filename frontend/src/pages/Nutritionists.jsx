@@ -3,6 +3,7 @@ import { api } from '../api'
 import Avatar from '../components/Avatar'
 import Pagination from '../components/Pagination'
 import { useConfirm } from '../components/ConfirmDialog'
+import { Link } from 'react-router-dom'
 import './Nutri.css'
 const PAGE_SIZE = 9
 

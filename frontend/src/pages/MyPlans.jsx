@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom'
 import { api } from '../api'
 import PlanView from '../components/PlanView'
 import './Nutri.css'
+import AudiencePicker from '../components/AudiencePicker'
+import AudienceTags from '../components/AudienceTags'
 
 export default function MyPlans() {
   const [plans, setPlans] = useState(null)
@@ -30,6 +32,7 @@ export default function MyPlans() {
             <section className="card" key={p.id}>
               <h3>{p.name}</h3>
               <p className="muted">Autor: {p.authorName}{p.notes ? ` · ${p.notes}` : ''}</p>
+              <AudienceTags goals={p.goals} safeFor={p.safeFor} />
               <PlanView plan={p} />
             </section>
           ))}

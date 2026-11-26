@@ -5,7 +5,7 @@ namespace Nutri.Api.Repositories;
 public interface IRecipeRepository
 {
     Task<PagedResult<RecipeListItemDto>> SearchAsync(
-        string userId, string q, string authorId, bool safeOnly, int page, int pageSize);
+        string userId, string q, string authorId, bool safeOnly, string goal, int page, int pageSize);
     Task<RecipeDetailDto?> GetAsync(string userId, string id);
     Task<(string? Id, string? Error)> CreateAsync(string authorId, SaveRecipeDto dto);
     Task<string?> UpdateAsync(string id, SaveRecipeDto dto);

@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom'
 import { api } from '../api'
 import { useConfirm } from '../components/ConfirmDialog'
 import './Nutri.css'
-
+import AudienceTags from '../components/AudienceTags'
+import AudiencePicker from '../components/AudiencePicker'
 export default function Plans() {
   const confirm = useConfirm()
   const [plans, setPlans] = useState([])
@@ -53,7 +54,7 @@ export default function Plans() {
               <tbody>
                 {plans.map(p => (
                   <tr key={p.id}>
-                    <td>{p.name}</td>
+                    <td>{p.name}<AudienceTags goals={p.goals} safeFor={p.safeFor} /></td>
                     <td>{p.items}</td>
                     <td>{p.clients}</td>
                     <td>

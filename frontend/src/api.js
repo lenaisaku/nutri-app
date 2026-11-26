@@ -78,8 +78,8 @@ linkSimilar: (id, otherId, score) => req(`/api/foods/${id}/similar`, 'PUT', { ot
 unlinkSimilar: (id, otherId) => req(`/api/foods/${id}/similar/${otherId}`, 'DELETE'),
 
 // recepti
-recipes: (q = '', mine = false, safeOnly = false, page = 1, pageSize = 9) =>
-  req(`/api/recipes?q=${encodeURIComponent(q)}&mine=${mine}&safeOnly=${safeOnly}&page=${page}&pageSize=${pageSize}`),
+recipes: (q = '', mine = false, safeOnly = false, page = 1, pageSize = 9, goal = '') =>
+  req(`/api/recipes?q=${encodeURIComponent(q)}&mine=${mine}&safeOnly=${safeOnly}&page=${page}&pageSize=${pageSize}&goal=${encodeURIComponent(goal)}`),
 recipe: id => req(`/api/recipes/${id}`),
 createRecipe: data => req('/api/recipes', 'POST', data),
 updateRecipe: (id, data) => req(`/api/recipes/${id}`, 'PUT', data),

@@ -38,7 +38,7 @@ public class MealService : IMealService
 
         var entry = new MealEntryDto(
             "", food.Id, food.Name, dto.Grams, dto.MealType,
-            R(food.CaloriesPer100g), R(food.Protein), R(food.Carbs), R(food.Fat));
+            R(food.CaloriesPer100g), R(food.Protein), R(food.Carbs), R(food.Fat), Source: string.IsNullOrWhiteSpace(dto.Source) ? null : dto.Source.Trim());
 
         var dateStr = Format(date);
         var saved = await _meals.AddAsync(userId, dateStr, entry);

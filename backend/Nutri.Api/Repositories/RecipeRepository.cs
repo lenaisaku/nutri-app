@@ -11,7 +11,8 @@ public class RecipeRepository : IRecipeRepository
     public RecipeRepository(IDriver driver) => _driver = driver;
 
     private record Row(string Id, string Name, string? Description, string? Instructions, int Servings,
-        string AuthorId, string Author, NutrientTotals Total, List<string> Allergens, bool Mine, string? Image);
+    string AuthorId, string Author, NutrientTotals Total, List<string> Allergens, bool Mine,
+    string? Image, List<string> Goals, List<string> SafeFor);
 
     private static string Nut(string nutrient, string alias) =>
         $"sum(i.grams / 100.0 * coalesce([(f)-[c:CONTAINS]->(:Nutrient {{name:'{nutrient}'}}) | c.amountPer100g][0], 0)) AS {alias}";
@@ -25,17 +26,19 @@ public class RecipeRepository : IRecipeRepository
                r.servings AS servings, r.imageUrl AS image, au.id AS authorId, au.name AS author, kcal, protein, carbs, fat,
                COLLECT {{ MATCH (r)-[:HAS_INGREDIENT]->(:Food)-[:CONTAINS_ALLERGEN]->(a:Allergen)
                           RETURN DISTINCT a.name AS n ORDER BY n }} AS allergens,
-               EXISTS {{ MATCH (r)-[:HAS_INGREDIENT]->(:Food)-[:CONTAINS_ALLERGEN]->(:Allergen)<-[:ALLERGIC_TO]-(:User {{id:$userId}}) }} AS mine
+               EXISTS {{ MATCH (r)-[:HAS_INGREDIENT]->(:Food)-[:CONTAINS_ALLERGEN]->(:Allergen)<-[:ALLERGIC_TO]-(:User {{id:$userId}}) }} AS mine,
+COLLECT {{ MATCH (r)-[:FOR_GOAL]->(g:Goal) RETURN g.name AS n ORDER BY n }} AS goals,
+COLLECT {{ MATCH (r)-[:SUITABLE_FOR]->(a2:Allergen) RETURN a2.name AS n ORDER BY n }} AS safeFor
         ORDER BY toLower(r.name), r.id";
 
     public async Task<PagedResult<RecipeListItemDto>> SearchAsync(
-        string userId, string q, string authorId, bool safeOnly, int page, int pageSize)
+    string userId, string q, string authorId, bool safeOnly, string goal, int page, int pageSize)
     {
         const string filter = @"WHERE ($q = '' OR toLower(r.name) CONTAINS toLower($q))
             AND ($authorId = '' OR EXISTS { MATCH (:User {id:$authorId})-[:AUTHORED]->(r) })
             AND (NOT $safeOnly OR NOT EXISTS {
-                  MATCH (r)-[:HAS_INGREDIENT]->(:Food)-[:CONTAINS_ALLERGEN]->(:Allergen)<-[:ALLERGIC_TO]-(:User {id:$userId}) })";
-        var p = new { userId, q, authorId, safeOnly, skip = (page - 1) * pageSize, limit = pageSize };
+                  MATCH (r)-[:HAS_INGREDIENT]->(:Food)-[:CONTAINS_ALLERGEN]->(:Allergen)<-[:ALLERGIC_TO]-(:User {id:$userId}) }) AND ($goal = '' OR EXISTS { MATCH (r)-[:FOR_GOAL]->(:Goal {name:$goal}) })";
+        var p = new { userId, q, authorId, safeOnly, skip = (page - 1) * pageSize, limit = pageSize, goal };
 
         await using var session = _driver.AsyncSession();
         return await session.ExecuteReadAsync(async tx =>
@@ -47,7 +50,7 @@ public class RecipeRepository : IRecipeRepository
                 $"MATCH (r:Recipe) {filter} WITH r ORDER BY toLower(r.name), r.id SKIP $skip LIMIT $limit {Select}", p);
             var items = (await cursor.ToListAsync()).Select(Map).Select(row => new RecipeListItemDto(
                 row.Id, row.Name, row.Description, row.Servings, row.Author,
-                Per(row.Total, row.Servings), row.Allergens, row.Mine, row.Image)).ToList();
+                Per(row.Total, row.Servings), row.Allergens, row.Mine, row.Image, row.Goals, row.SafeFor)).ToList();
 
             return new PagedResult<RecipeListItemDto>(items, total, page, pageSize);
         });
@@ -74,7 +77,7 @@ public class RecipeRepository : IRecipeRepository
 
             return new RecipeDetailDto(row.Id, row.Name, row.Description, row.Instructions, row.Servings,
                 row.AuthorId, row.Author, row.Total, Per(row.Total, row.Servings),
-                row.Allergens, row.Mine, ingredients, row.Image);
+                row.Allergens, row.Mine, ingredients, row.Image, row.Goals, row.SafeFor);
         });
     }
 
@@ -100,15 +103,24 @@ public class RecipeRepository : IRecipeRepository
         {
             var error = await CheckFoods(tx, items);
             if (error is not null) return (null, error);
-
+            error = await CheckSafe(tx, items, dto.SafeFor);
+            if (error is not null) return (null, error);
             await tx.RunAsync(
                 @"MATCH (u:User {id:$authorId})
                   CREATE (r:Recipe {id:$id, name:$name, description:$description,
                                     instructions:$instructions, servings:$servings, createdAt:datetime()})
                   CREATE (u)-[:AUTHORED]->(r)",
-                new { authorId, id, name = dto.Name.Trim(), description = dto.Description,
-                      instructions = dto.Instructions, servings = dto.Servings });
+                new
+                {
+                    authorId,
+                    id,
+                    name = dto.Name.Trim(),
+                    description = dto.Description,
+                    instructions = dto.Instructions,
+                    servings = dto.Servings
+                });
             await WriteIngredients(tx, id, items);
+            await TagWriter.WriteAsync(tx, "Recipe", id, dto.Goals, dto.SafeFor);
             return (id, null);
         });
     }
@@ -122,18 +134,27 @@ public class RecipeRepository : IRecipeRepository
         {
             var error = await CheckFoods(tx, items);
             if (error is not null) return error;
-
+            error = await CheckSafe(tx, items, dto.SafeFor);
+            if (error is not null) return error;
             var c = await tx.RunAsync(
                 @"MATCH (r:Recipe {id:$id})
                   SET r.name = $name, r.description = $description,
                       r.instructions = $instructions, r.servings = $servings
                   WITH r OPTIONAL MATCH (r)-[x:HAS_INGREDIENT]->() DELETE x
                   RETURN count(r) AS cnt",
-                new { id, name = dto.Name.Trim(), description = dto.Description,
-                      instructions = dto.Instructions, servings = dto.Servings });
+                new
+                {
+                    id,
+                    name = dto.Name.Trim(),
+                    description = dto.Description,
+                    instructions = dto.Instructions,
+                    servings = dto.Servings
+                });
             if ((await c.SingleAsync())["cnt"].As<long>() == 0) return Err.NotFound;
 
             await WriteIngredients(tx, id, items);
+            await TagWriter.WriteAsync(tx, "Recipe", id, dto.Goals, dto.SafeFor);
+
             return null;
         });
     }
@@ -186,11 +207,25 @@ public class RecipeRepository : IRecipeRepository
             Convert.ToInt32(r["servings"]),
             r["authorId"] as string ?? "", r["author"] as string ?? "Obrisan nalog",
             new NutrientTotals(D("kcal"), D("protein"), D("carbs"), D("fat")),
-            r["allergens"].As<List<string>>(), r["mine"].As<bool>(),
-            r["image"] as string);
+            r["allergens"].As<List<string>>(), r["mine"].As<bool>(), r["image"] as string,
+r["goals"].As<List<string>>(), r["safeFor"].As<List<string>>());
     }
 
     private static NutrientTotals Per(NutrientTotals t, int s) => new(
         Math.Round(t.Calories / s, 1), Math.Round(t.Protein / s, 1),
         Math.Round(t.Carbs / s, 1), Math.Round(t.Fat / s, 1));
+
+    private static async Task<string?> CheckSafe(IAsyncQueryRunner tx,
+    List<Dictionary<string, object>> items, List<string>? safeFor)
+    {
+        if (safeFor is not { Count: > 0 }) return null;
+        var c = await tx.RunAsync(
+            @"UNWIND $items AS it
+          MATCH (f:Food {id:it.foodId})-[:CONTAINS_ALLERGEN]->(a:Allergen)
+          WHERE a.name IN $safeFor
+          RETURN collect(DISTINCT a.name) AS bad", new { items, safeFor });
+        var bad = (await c.SingleAsync())["bad"].As<List<string>>();
+        return bad.Count == 0 ? null
+            : $"Recept sadrži alergen koji je označen kao izbegnut: {string.Join(", ", bad)}";
+    }
 }

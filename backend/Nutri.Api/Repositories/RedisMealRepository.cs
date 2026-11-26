@@ -29,6 +29,7 @@ public class RedisMealRepository : IMealRepository
             new("protein", meal.Protein),
             new("carbs", meal.Carbs),
             new("fat", meal.Fat),
+            new("source", meal.Source ?? "")
         });
         _ = tran.HashIncrementAsync(hk, "calories", meal.Calories);
         _ = tran.HashIncrementAsync(hk, "protein", meal.Protein);
@@ -85,10 +86,12 @@ public class RedisMealRepository : IMealRepository
     private static MealEntryDto ToMeal(StreamEntry e)
     {
         var f = e.Values.ToDictionary(v => v.Name.ToString(), v => v.Value);
+        var source = f.TryGetValue("source", out var s) && !s.IsNullOrEmpty ? s.ToString() : null;
         return new MealEntryDto(
             e.Id.ToString(),
             f["foodId"].ToString(), f["name"].ToString(), (double)f["grams"], f["mealType"].ToString(),
-            (double)f["calories"], (double)f["protein"], (double)f["carbs"], (double)f["fat"]);
+            (double)f["calories"], (double)f["protein"], (double)f["carbs"], (double)f["fat"],
+            source);
     }
 
     private static DayStatsDto ToStats(string date, HashEntry[] entries)

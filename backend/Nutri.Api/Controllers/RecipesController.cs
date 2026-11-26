@@ -22,14 +22,14 @@ public class RecipesController : ApiBase
         _service = service;
     }
 
-   [HttpGet]
+    [HttpGet]
     public async Task<IActionResult> Search(
-        [FromQuery] string q = "", [FromQuery] bool mine = false, [FromQuery] bool safeOnly = false,
-        [FromQuery] int page = 1, [FromQuery] int pageSize = 10)
+         [FromQuery] string q = "", [FromQuery] bool mine = false, [FromQuery] bool safeOnly = false, [FromQuery] string goal = "",
+         [FromQuery] int page = 1, [FromQuery] int pageSize = 10)
     {
         var me = User.GetUserId();
-        return Ok(await _repo.SearchAsync(me, q.Trim(), mine ? me : "", safeOnly,
-            Math.Max(page, 1), Math.Clamp(pageSize, 1, 50)));
+        return Ok(await _repo.SearchAsync(me, q.Trim(), mine ? me : "", safeOnly, goal,
+    Math.Max(page, 1), Math.Clamp(pageSize, 1, 50)));
     }
 
     [HttpGet("{id}")]

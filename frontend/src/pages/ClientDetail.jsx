@@ -9,6 +9,8 @@ import BmiCard from '../components/BmiCard'
 import WeeklyOverview from '../components/WeeklyOverview'
 import ClientPreferences from '../components/ClientPreferences'
 import ClientNote from '../components/ClientNote'
+import AudienceTags from '../components/AudienceTags'
+import AudiencePicker from '../components/AudiencePicker'
 import './Nutri.css'
 import './Meals.css'
 
@@ -156,6 +158,7 @@ export default function ClientDetail() {
                       <li key={m.id}>
                         <span>{m.name} <small className="muted">{m.grams} g</small></span>
                         <span>{Math.round(m.calories)} kcal</span>
+                        {m.source && <span className="badge">{m.source}</span>}
                       </li>
                     ))}
                   </ul>

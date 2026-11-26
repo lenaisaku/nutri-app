@@ -12,20 +12,21 @@ public record SaveRecipeDto(
     [MaxLength(500)] string? Description,
     [MaxLength(4000)] string? Instructions,
     [Range(1, 50)] int Servings,
-    [Required, MinLength(1)] List<RecipeIngredientInput> Ingredients);
-
+    [Required, MinLength(1)] List<RecipeIngredientInput> Ingredients,
+    List<string>? Goals = null,
+    List<string>? SafeFor = null);
 public record RecipeIngredientDto(string FoodId, string Name, double Grams, double Calories);
 
 public record RecipeListItemDto(
     string Id, string Name, string? Description, int Servings, string AuthorName,
-    NutrientTotals PerServing, List<string> Allergens, bool ContainsMyAllergens, string? ImageUrl = null);
+    NutrientTotals PerServing, List<string> Allergens, bool ContainsMyAllergens, string? ImageUrl = null, List<string>? Goals = null, List<string>? SafeFor = null);
 
 public record RecipeDetailDto(
     string Id, string Name, string? Description, string? Instructions, int Servings,
     string AuthorId, string AuthorName,
     NutrientTotals Total, NutrientTotals PerServing,
     List<string> Allergens, bool ContainsMyAllergens,
-    List<RecipeIngredientDto> Ingredients, string? Image = null);
+    List<RecipeIngredientDto> Ingredients, string? Image = null, List<string>? Goals = null, List<string>? SafeFor = null);
 
 public record NutritionistCardDto(string Id, string Name, string? AvatarUrl, string? Credentials, long Clients);
 public record MyAdvisorDto(string NutritionistId, string Name, string? AvatarUrl, string Status);
@@ -41,14 +42,15 @@ public record PlanItemInput(
 public record SavePlanDto(
     [Required, MinLength(2), MaxLength(120)] string Name,
     [MaxLength(1000)] string? Notes,
-    [Required, MinLength(1)] List<PlanItemInput> Items);
-
+    [Required, MinLength(1)] List<PlanItemInput> Items,
+    List<string>? Goals = null,
+    List<string>? SafeFor = null);
 public record PlanItemDto(
     int Day, string MealType, string? FoodId, string? RecipeId,
     string Name, double Amount, string Unit, double Calories);
 
-public record PlanListItemDto(string Id, string Name, long Items, long Clients);
-public record PlanDetailDto(string Id, string Name, string? Notes, string AuthorName, List<PlanItemDto> Items);
+public record PlanListItemDto(string Id, string Name, long Items, long Clients, List<string>? Goals = null, List<string>? SafeFor = null);
+public record PlanDetailDto(string Id, string Name, string? Notes, string AuthorName, List<PlanItemDto> Items, List<string>? Goals = null, List<string>? SafeFor = null);
 
 public record AssignPlanDto([Required] string ClientId);
 

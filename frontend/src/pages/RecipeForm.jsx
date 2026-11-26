@@ -6,10 +6,14 @@ import './Nutri.css'
 import './RecipeForm.css'
 import ImagePicker from '../components/ImagePicker'
 import Thumb from '../components/Thumb'
+import AudiencePicker from '../components/AudiencePicker'
+import AudienceTags from '../components/AudienceTags'
+
 export default function RecipeForm() {
     const [file, setFile] = useState(null)
     const [imageUrl, setImageUrl] = useState(null)
-
+    const [goals, setGoals] = useState([])
+const [safeFor, setSafeFor] = useState([])
     const { id } = useParams()
     const nav = useNavigate()
     const [form, setForm] = useState({ name: '', description: '', instructions: '', servings: 1 })
@@ -22,6 +26,7 @@ export default function RecipeForm() {
         if (!id) return
         api.recipe(id).then(r => {
             setForm({ name: r.name, description: r.description ?? '', instructions: r.instructions ?? '', servings: r.servings })
+            setGoals(r.goals ?? []); setSafeFor(r.safeFor ?? [])
             setImageUrl(r.imageUrl ?? null)
             setIngredients(r.ingredients.map(i => ({
                 foodId: i.foodId, name: i.name, grams: i.grams, kcal100: i.grams ? (i.calories / i.grams) * 100 : 0,
@@ -52,6 +57,8 @@ export default function RecipeForm() {
             description: form.description || null,
             instructions: form.instructions || null,
             servings,
+            goals,
+            safeFor,
             ingredients: ingredients.map(i => ({ foodId: i.foodId, grams: Number(i.grams) })),
         }
         setSaving(true)
@@ -101,6 +108,7 @@ export default function RecipeForm() {
                             <textarea rows={5} maxLength={4000} value={form.instructions} onChange={set('instructions')} />
                         </label>
                         <ImagePicker url={imageUrl} file={file} onChange={setFile} />
+                        <AudiencePicker goals={goals} safeFor={safeFor} onGoals={setGoals} onSafeFor={setSafeFor} />
                     </div>
                 </section>
 

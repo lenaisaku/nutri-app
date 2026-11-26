@@ -4,9 +4,10 @@ import { api } from '../api'
 import { useAuth } from '../auth/AuthContext'
 import { STAFF_ROLES } from '../constants'
 import Thumb from '../components/Thumb'
+import AudiencePicker from '../components/AudiencePicker'
 import Pagination from '../components/Pagination'
 import './Nutri.css'
-
+import AudienceTags from '../components/AudienceTags'
 const PAGE_SIZE = 9
 
 export default function Recipes() {
@@ -17,10 +18,17 @@ export default function Recipes() {
   const [mine, setMine] = useState(false)
   const [safeOnly, setSafeOnly] = useState(false)
   const [page, setPage] = useState(1)
+const [goal, setGoal] = useState('')
+const [goalList, setGoalList] = useState([])
+const [myGoals, setMyGoals] = useState([])
 
+useEffect(() => {
+  api.lookups().then(l => setGoalList(l.goals)).catch(() => {})
+  api.getProfile().then(p => setMyGoals(p.goals ?? [])).catch(() => {})
+}, [])
   const load = useCallback(
-    () => api.recipes(q, mine, safeOnly, page, PAGE_SIZE).then(setData).catch(() => setData({ items: [], total: 0 })),
-    [q, mine, safeOnly, page]
+    () => api.recipes(q, mine, safeOnly, page, PAGE_SIZE, goal).then(setData).catch(() => setData({ items: [], total: 0 })),
+    [q, mine, safeOnly, page, goal]
   )
 
   useEffect(() => {
@@ -50,6 +58,10 @@ export default function Recipes() {
         <label className="chip-toggle">
           <input type="checkbox" checked={safeOnly} onChange={e => reset(setSafeOnly)(e.target.checked)} /> Bez mojih alergena
         </label>
+        <select value={goal} onChange={e => { setGoal(e.target.value); setPage(1) }}>
+  <option value="">Svi ciljevi</option>
+  {goalList.map(g => <option key={g} value={g}>{g}</option>)}
+</select>
       </div>
 
       {data.items.length === 0 ? (
@@ -69,7 +81,10 @@ export default function Recipes() {
               </div>
               <span className="muted">po porciji · {r.servings} {r.servings === 1 ? 'porcija' : 'porcija'} · {r.authorName}</span>
               {r.containsMyAllergens && <span className="badge badge--red">Sadrži tvoje alergene</span>}
+            <AudienceTags goals={r.goals} safeFor={r.safeFor} />
+{r.goals?.some(g => myGoals.includes(g)) && <span className="badge badge--mine">Za tvoj cilj</span>}
             </Link>
+            
           ))}
         </div>
       )}

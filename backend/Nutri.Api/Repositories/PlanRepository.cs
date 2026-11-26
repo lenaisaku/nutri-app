@@ -12,7 +12,9 @@ public class PlanRepository : IPlanRepository
     private const string ListReturn = @"
         RETURN p.id AS id, p.name AS name,
                COUNT { (p)-[:INCLUDES|INCLUDES_RECIPE]->() } AS items,
-               COUNT { (p)-[:ASSIGNED_TO]->() } AS clients
+               COUNT { (p)-[:ASSIGNED_TO]->() } AS clients,
+COLLECT { MATCH (p)-[:FOR_GOAL]->(g:Goal) RETURN g.name AS n ORDER BY n } AS goals,
+COLLECT { MATCH (p)-[:SUITABLE_FOR]->(a:Allergen) RETURN a.name AS n ORDER BY n } AS safeFor
         ORDER BY toLower(p.name)";
 
     public Task<List<PlanListItemDto>> ListAsync(string authorId) =>
@@ -29,7 +31,7 @@ public class PlanRepository : IPlanRepository
         {
             var c = await tx.RunAsync(cypher, p);
             return (await c.ToListAsync()).Select(r => new PlanListItemDto(
-                r["id"].As<string>(), r["name"].As<string>(), r["items"].As<long>(), r["clients"].As<long>())).ToList();
+                r["id"].As<string>(), r["name"].As<string>(), r["items"].As<long>(), r["clients"].As<long>(), r["goals"].As<List<string>>(), r["safeFor"].As<List<string>>())).ToList();
         });
     }
 
@@ -38,9 +40,12 @@ public class PlanRepository : IPlanRepository
         await using var session = _driver.AsyncSession();
         return await session.ExecuteReadAsync<PlanDetailDto?>(async tx =>
         {
-            var h = await tx.RunAsync(
-                @"MATCH (p:Plan {id:$id}) OPTIONAL MATCH (au:User)-[:CREATED]->(p)
-                  RETURN p.id AS id, p.name AS name, p.notes AS notes, au.name AS author", new { id });
+           var h = await tx.RunAsync(
+    @"MATCH (p:Plan {id:$id}) OPTIONAL MATCH (au:User)-[:CREATED]->(p)
+      RETURN p.id AS id, p.name AS name, p.notes AS notes, au.name AS author,
+             COLLECT { MATCH (p)-[:FOR_GOAL]->(g:Goal) RETURN g.name AS n ORDER BY n } AS goals,
+             COLLECT { MATCH (p)-[:SUITABLE_FOR]->(a:Allergen) RETURN a.name AS n ORDER BY n } AS safeFor",
+    new { id });
             var head = (await h.ToListAsync()).FirstOrDefault();
             if (head is null) return null;
 
@@ -71,7 +76,7 @@ public class PlanRepository : IPlanRepository
                          .ThenBy(i => i.Name).ToList();
 
             return new PlanDetailDto(head["id"].As<string>(), head["name"].As<string>(),
-                head["notes"] as string, head["author"] as string ?? "Obrisan nalog", items);
+                head["notes"] as string, head["author"] as string ?? "Obrisan nalog", items,head["goals"].As<List<string>>(), head["safeFor"].As<List<string>>());
         });
     }
 
@@ -92,7 +97,7 @@ public class PlanRepository : IPlanRepository
         await using var session = _driver.AsyncSession();
         return await session.ExecuteWriteAsync<(string? Id, string? Error)>(async tx =>
         {
-            var error = await Check(tx, dto.Items);
+            var error = await Check(tx, dto);
             if (error is not null) return (null, error);
 
             await tx.RunAsync(
@@ -101,6 +106,7 @@ public class PlanRepository : IPlanRepository
                   CREATE (u)-[:CREATED]->(p)",
                 new { authorId, id, name = dto.Name.Trim(), notes = dto.Notes });
             await Write(tx, id, dto.Items);
+            await TagWriter.WriteAsync(tx, "Plan", id, dto.Goals, dto.SafeFor);
             return (id, null);
         });
     }
@@ -110,7 +116,7 @@ public class PlanRepository : IPlanRepository
         await using var session = _driver.AsyncSession();
         return await session.ExecuteWriteAsync<string?>(async tx =>
         {
-            var error = await Check(tx, dto.Items);
+            var error = await Check(tx, dto);
             if (error is not null) return error;
 
             await tx.RunAsync(
@@ -118,6 +124,7 @@ public class PlanRepository : IPlanRepository
                   WITH p OPTIONAL MATCH (p)-[x:INCLUDES|INCLUDES_RECIPE]->() DELETE x",
                 new { id, name = dto.Name.Trim(), notes = dto.Notes });
             await Write(tx, id, dto.Items);
+            await TagWriter.WriteAsync(tx, "Plan", id, dto.Goals, dto.SafeFor);
             return null;
         });
     }
@@ -186,17 +193,32 @@ public class PlanRepository : IPlanRepository
                  ["refId"] = pick(i)!, ["day"] = i.Day, ["mealType"] = i.MealType, ["amount"] = i.Amount
              }).ToList();
 
-    private static async Task<string?> Check(IAsyncQueryRunner tx, List<PlanItemInput> items)
-    {
-        var foods = Refs(items, i => i.FoodId);
-        var recipes = Refs(items, i => i.RecipeId);
+    private static async Task<string?> Check(IAsyncQueryRunner tx, SavePlanDto dto)
+{
+    var foods = Refs(dto.Items, i => i.FoodId);
+    var recipes = Refs(dto.Items, i => i.RecipeId);
 
-        if (foods.Count > 0 && await CountMatches(tx, "Food", foods) != foods.Count)
-            return "Neka namirnica iz plana ne postoji";
-        if (recipes.Count > 0 && await CountMatches(tx, "Recipe", recipes) != recipes.Count)
-            return "Neki recept iz plana ne postoji";
-        return null;
+    if (foods.Count > 0 && await CountMatches(tx, "Food", foods) != foods.Count)
+        return "Neka namirnica iz plana ne postoji";
+    if (recipes.Count > 0 && await CountMatches(tx, "Recipe", recipes) != recipes.Count)
+        return "Neki recept iz plana ne postoji";
+
+    if (dto.SafeFor is { Count: > 0 })
+    {
+        var c = await tx.RunAsync(
+            @"CALL {
+                UNWIND $foods AS it MATCH (:Food {id:it.refId})-[:CONTAINS_ALLERGEN]->(a:Allergen) RETURN a.name AS n
+                UNION
+                UNWIND $recipes AS it MATCH (:Recipe {id:it.refId})-[:HAS_INGREDIENT]->(:Food)-[:CONTAINS_ALLERGEN]->(a:Allergen) RETURN a.name AS n
+              }
+              WITH n WHERE n IN $safeFor
+              RETURN collect(DISTINCT n) AS bad", new { foods, recipes, safeFor = dto.SafeFor });
+        var bad = (await c.SingleAsync())["bad"].As<List<string>>();
+        if (bad.Count > 0)
+            return $"Plan sadrži alergen koji je označen kao izbegnut: {string.Join(", ", bad)}";
     }
+    return null;
+}
     private static async Task<long> CountMatches(IAsyncQueryRunner tx, string label, List<Dictionary<string, object>> items)
     {
         var c = await tx.RunAsync($"UNWIND $items AS it MATCH (x:{label} {{id:it.refId}}) RETURN count(*) AS cnt", new { items });

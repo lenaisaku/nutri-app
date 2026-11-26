@@ -4,6 +4,8 @@ import { api } from '../api'
 import { DAY_NAMES, MEAL_TYPES } from '../constants'
 import { parseISO } from '../utils/date'
 import './Suggestions.css'
+import AudiencePicker from './AudiencePicker'
+import AudienceTags from '../components/AudienceTags'
 
 export default function PlanSuggestions({ date, meals = [], onAdd }) {
   const [plans, setPlans] = useState(null)
@@ -20,16 +22,21 @@ export default function PlanSuggestions({ date, meals = [], onAdd }) {
   const items = plan.items.filter(i => i.day === dow)
 
   const keyOf = i => `${date}|${i.mealType}|${i.foodId ?? i.recipeId}`
-  const isDone = i => i.foodId
-    ? meals.some(m => m.foodId === i.foodId && m.mealType === i.mealType)
-    : !!doneRecipes[keyOf(i)]
+ const isDone = i => i.foodId
+  ? meals.some(m => m.foodId === i.foodId && m.mealType === i.mealType)
+  : !!doneRecipes[keyOf(i)] || meals.some(m => m.source === `Recept: ${i.name}` && m.mealType === i.mealType)
 
   async function add(i) {
     setBusy(keyOf(i))
     setError('')
     try {
       if (i.foodId) {
-        await onAdd({ foodId: i.foodId, grams: Math.max(1, Math.round(i.amount)), mealType: i.mealType })
+        await onAdd({
+          foodId: i.foodId,
+          grams: Math.max(1, Math.round(i.amount)),
+          mealType: i.mealType,
+          source: `Plan: ${plan.name}`,
+        })
       } else {
         const r = await api.recipe(i.recipeId)
         for (const ing of r.ingredients) {
@@ -37,6 +44,7 @@ export default function PlanSuggestions({ date, meals = [], onAdd }) {
             foodId: ing.foodId,
             grams: Math.min(5000, Math.max(1, Math.round((ing.grams * i.amount) / r.servings))),
             mealType: i.mealType,
+            source: `Recept: ${r.name}`,
           })
         }
         setDoneRecipes(d => ({ ...d, [keyOf(i)]: true }))
@@ -63,6 +71,7 @@ export default function PlanSuggestions({ date, meals = [], onAdd }) {
       </div>
 
       {plan.notes && <p className="muted sug__note">{plan.notes}</p>}
+      <AudienceTags goals={plan.goals} safeFor={plan.safeFor} />
       {error && <div className="alert alert--error">{error}</div>}
 
       {items.length === 0 ? (
@@ -85,8 +94,8 @@ export default function PlanSuggestions({ date, meals = [], onAdd }) {
                       isDone(i)
                         ? <span className="badge">Uneto</span>
                         : <button className="btn btn--sm" disabled={busy === keyOf(i)} onClick={() => add(i)}>
-                            {busy === keyOf(i) ? '...' : 'Dodaj'}
-                          </button>
+                          {busy === keyOf(i) ? '...' : 'Dodaj'}
+                        </button>
                     )}
                   </li>
                 ))}
