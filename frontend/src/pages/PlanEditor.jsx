@@ -5,7 +5,6 @@ import { DAY_NAMES, MEAL_TYPES } from '../constants'
 import FoodPicker from '../components/FoodPicker'
 import PlanView from '../components/PlanView'
 import AudiencePicker from '../components/AudiencePicker'
-import AudienceTags from '../components/AudienceTags'
 
 import './Nutri.css'
 
@@ -46,11 +45,15 @@ const [safeFor, setSafeFor] = useState([])
         setItems(list => [...list, { day, mealType, calories: 0, ...entry }])
     }
 
-    function addFood(food) {
+    async function addFood(food) {
+        const detail = await api.getFood(food.id)
         const grams = Number(amount) || 100
         addItem({
             foodId: food.id, name: food.name, amount: grams, unit: 'g',
             calories: Math.round((food.caloriesPer100g * grams) / 100),
+            protein: Math.round(((detail.protein || 0) * grams / 100) * 10) / 10,
+            carbs: Math.round(((detail.carbs || 0) * grams / 100) * 10) / 10,
+            fat: Math.round(((detail.fat || 0) * grams / 100) * 10) / 10,
         })
     }
 
@@ -61,6 +64,9 @@ const [safeFor, setSafeFor] = useState([])
         addItem({
             recipeId: r.id, name: r.name, amount: portions, unit: 'porcija',
             calories: Math.round(r.perServing.calories * portions),
+            protein: Math.round(r.perServing.protein * portions * 10) / 10,
+            carbs: Math.round(r.perServing.carbs * portions * 10) / 10,
+            fat: Math.round(r.perServing.fat * portions * 10) / 10,
         })
         setRecipeId('')
     }
@@ -174,10 +180,11 @@ const [safeFor, setSafeFor] = useState([])
 
                 <section className="card">
                     <h3>Stavke plana ({items.length})</h3>
+                    <p className="muted">Ukupno: {Math.round(items.reduce((s, i) => s + (i.calories || 0), 0))} kcal · Proteini: {items.reduce((s, i) => s + (i.protein || 0), 0).toFixed(1)} g · UH: {items.reduce((s, i) => s + (i.carbs || 0), 0).toFixed(1)} g · Masti: {items.reduce((s, i) => s + (i.fat || 0), 0).toFixed(1)} g</p>
                     {items.length === 0 ? <p className="empty">Plan je prazan.</p> : (
                         <div className="table-wrap">
                             <table className="table">
-                                <thead><tr><th>Dan</th><th>Obrok</th><th>Stavka</th><th>Količina</th><th></th></tr></thead>
+                                <thead><tr><th>Dan</th><th>Obrok</th><th>Stavka</th><th>Količina</th><th>kcal</th><th>Proteini</th><th>UH</th><th>Masti</th><th></th></tr></thead>
                                 <tbody>
                                     {items.map((i, idx) => (
                                         <tr key={idx}>
@@ -185,6 +192,10 @@ const [safeFor, setSafeFor] = useState([])
                                             <td>{MEAL_TYPES.find(t => t.value === i.mealType)?.label}</td>
                                             <td>{i.name} {i.recipeId && <span className="badge">recept</span>}</td>
                                             <td>{i.amount} {i.unit}</td>
+                                            <td>{Math.round(i.calories || 0)}</td>
+                                            <td>{(i.protein || 0).toFixed(1)} g</td>
+                                            <td>{(i.carbs || 0).toFixed(1)} g</td>
+                                            <td>{(i.fat || 0).toFixed(1)} g</td>
                                             <td><button type="button" className="btn btn--outline-danger btn--sm" onClick={() => removeItem(idx)}>×</button></td>
                                         </tr>
                                     ))}

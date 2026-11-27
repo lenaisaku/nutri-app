@@ -47,7 +47,7 @@ public record SavePlanDto(
     List<string>? SafeFor = null);
 public record PlanItemDto(
     int Day, string MealType, string? FoodId, string? RecipeId,
-    string Name, double Amount, string Unit, double Calories);
+    string Name, double Amount, string Unit, double Calories, double Protein = 0, double Carbs = 0, double Fat = 0);
 
 public record PlanListItemDto(string Id, string Name, long Items, long Clients, List<string>? Goals = null, List<string>? SafeFor = null);
 public record PlanDetailDto(string Id, string Name, string? Notes, string AuthorName, List<PlanItemDto> Items, List<string>? Goals = null, List<string>? SafeFor = null);

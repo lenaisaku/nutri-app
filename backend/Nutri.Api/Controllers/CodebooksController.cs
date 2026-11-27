@@ -48,6 +48,17 @@ public class CodebooksController : ControllerBase
         return NoContent();
     }
 
+
+    [HttpPut("{kind}/{name}/nutrients")]
+    [Authorize(Roles = Roles.Admin)]
+    public async Task<IActionResult> UpdateNutrients(string kind, string name, LookupNutrientsDto dto)
+    {
+        var error = await _lookups.UpdateNutrientsAsync(kind, name, dto.Nutrients);
+        if (error is not null) return BadRequest(new { message = error });
+        await _audit.LogAsync(User.GetUserId(), "LOOKUP_NUTRIENTS_UPDATED", name, kind);
+        return NoContent();
+    }
+
     [HttpDelete("{kind}/{name}")]
     [Authorize(Roles = Roles.Admin)]
     public async Task<IActionResult> Delete(string kind, string name)

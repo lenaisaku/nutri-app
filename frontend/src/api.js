@@ -61,6 +61,7 @@ export const api = {
   adminLookups: kind => req(`/api/codebooks/${kind}`),
 addLookup: (kind, name, nutrients) => req(`/api/codebooks/${kind}`, 'POST', { name, nutrients }),
 renameLookup: (kind, oldName, name) => req(`/api/codebooks/${kind}/${encodeURIComponent(oldName)}`, 'PUT', { name }),
+updateLookupNutrients: (kind, name, nutrients) => req(`/api/codebooks/${kind}/${encodeURIComponent(name)}/nutrients`, 'PUT', { nutrients }),
 deleteLookup: (kind, name) => req(`/api/codebooks/${kind}/${encodeURIComponent(name)}`, 'DELETE'),
   audit: (page = 1, pageSize = 15) => req(`/api/admin/audit?page=${page}&pageSize=${pageSize}`),
   setRole: (id, role) => req(`/api/users/${id}/role`, 'PUT', { role }),

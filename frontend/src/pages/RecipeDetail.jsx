@@ -3,11 +3,10 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../api'
 import { useAuth } from '../auth/AuthContext'
 import { useConfirm } from '../components/ConfirmDialog'
-import Thumb from '../components/Thumb'
-import ImagePicker from '../components/ImagePicker'
 import './Nutri.css'
-import AudiencePicker from '../components/AudiencePicker'
 import AudienceTags from '../components/AudienceTags'
+import { MEAL_TYPES } from '../constants'
+import { todayISO } from '../utils/date'
 
 export default function RecipeDetail() {
   const { id } = useParams()
@@ -16,6 +15,10 @@ export default function RecipeDetail() {
   const nav = useNavigate()
   const [r, setR] = useState(null)
   const [error, setError] = useState('')
+  const [portions, setPortions] = useState('1')
+  const [mealType, setMealType] = useState('lunch')
+  const [adding, setAdding] = useState(false)
+  const [addMessage, setAddMessage] = useState('')
 
   useEffect(() => {
     api.recipe(id).then(setR).catch(e => setError(e.message))
@@ -25,6 +28,19 @@ export default function RecipeDetail() {
   if (!r) return <p className="loading">Učitavanje...</p>
 
   const canEdit = user.role === 'Admin' || (user.role === 'Nutritionist' && r.authorId === user.id)
+
+  async function addToDiary() {
+    setAdding(true); setAddMessage('')
+    try {
+      const count = Number(portions)
+      if (!Number.isFinite(count) || count <= 0) throw new Error('Unesi ispravan broj porcija.')
+      for (const ingredient of r.ingredients) {
+        await api.addMeal({ foodId: ingredient.foodId, grams: Math.min(5000, Math.max(1, Math.round(ingredient.grams * count / r.servings))), mealType, date: todayISO(), source: `Recept: ${r.name}`.slice(0, 80) })
+      }
+      setAddMessage('Sastojci recepta su dodati u današnji dnevnik ishrane.')
+    } catch (e) { setAddMessage(e.message) }
+    finally { setAdding(false) }
+  }
 
   async function remove() {
     const ok = await confirm({
@@ -70,7 +86,19 @@ export default function RecipeDetail() {
         <div className="alert alert--error">Ovaj recept sadrži alergen na koji si alergična/alergičan.</div>
       )}
 
-      {r.imageUrl && <img className="recipe__hero" src={r.imageUrl} alt={r.name} />}
+      {(r.image || r.imageUrl) && <img className="recipe__hero" src={r.image || r.imageUrl} alt={r.name} />}
+
+      {user.role === 'User' && (
+        <section className="card recipe__quick-add">
+          <h3>Dodaj recept u dnevnik</h3>
+          <div className="inline-form">
+            <label className="field"><span>Porcije</span><input type="number" min="0.5" max="20" step="0.5" value={portions} onChange={e => setPortions(e.target.value)} /></label>
+            <label className="field"><span>Obrok</span><select value={mealType} onChange={e => setMealType(e.target.value)}>{MEAL_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}</select></label>
+            <button className="btn" onClick={addToDiary} disabled={adding}>{adding ? 'Dodavanje...' : 'Dodaj u dnevnik'}</button>
+          </div>
+          {addMessage && <p className="muted">{addMessage}</p>}
+        </section>
+      )}
 
       <div className="stack">
         {r.description && <section className="card"><p>{r.description}</p></section>}

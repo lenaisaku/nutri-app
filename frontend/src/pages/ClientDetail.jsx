@@ -9,8 +9,6 @@ import BmiCard from '../components/BmiCard'
 import WeeklyOverview from '../components/WeeklyOverview'
 import ClientPreferences from '../components/ClientPreferences'
 import ClientNote from '../components/ClientNote'
-import AudienceTags from '../components/AudienceTags'
-import AudiencePicker from '../components/AudiencePicker'
 import './Nutri.css'
 import './Meals.css'
 
@@ -29,6 +27,7 @@ export default function ClientDetail() {
   const [msg, setMsg] = useState(null)
   const [openId, setOpenId] = useState(null)
   const [openPlan, setOpenPlan] = useState(null)
+  const [allergenConfirmation, setAllergenConfirmation] = useState(null)
 
   async function toggle(pid) {
     if (openId === pid) return setOpenId(null)
@@ -61,12 +60,32 @@ export default function ClientDetail() {
 
   useEffect(() => { loadPlans().catch(() => {}) }, [loadPlans])
 
-  async function assign() {
+  async function assign(force = false) {
     if (!planId) return
     setMsg(null)
     try {
+      if (!force) {
+        const plan = await api.plan(planId)
+        const clientAllergens = profile.allergens || []
+        const conflicts = new Set()
+        for (const item of plan.items) {
+          if (item.foodId) {
+            const food = await api.getFood(item.foodId)
+            ;(food.allergens || []).filter(a => clientAllergens.includes(a)).forEach(a => conflicts.add(a))
+          } else if (item.recipeId) {
+            const recipe = await api.recipe(item.recipeId)
+            ;(recipe.allergens || []).filter(a => clientAllergens.includes(a)).forEach(a => conflicts.add(a))
+          }
+        }
+        if (conflicts.size) {
+          setAllergenConfirmation([...conflicts])
+          setMsg({ type: 'error', text: `Upozorenje: plan sadrži alergene klijenta: ${[...conflicts].join(', ')}. Proveri stavke pre dodele.` })
+          return
+        }
+      }
       await api.assignPlan(planId, id)
       setPlanId('')
+      setAllergenConfirmation(null)
       await loadPlans()
       setMsg({ type: 'ok', text: 'Plan je dodeljen klijentu.' })
     } catch (e) {
@@ -199,7 +218,8 @@ export default function ClientDetail() {
               {free.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
             </select>
           </label>
-          <button className="btn" disabled={!planId} onClick={assign}>Dodeli</button>
+          <button className="btn" disabled={!planId} onClick={() => assign(!!allergenConfirmation)}>{allergenConfirmation ? 'Potvrdi dodelu ipak' : 'Dodeli'}</button>
+          {allergenConfirmation && <button className="btn btn--ghost" onClick={() => { setAllergenConfirmation(null); setMsg(null) }}>Odustani</button>}
         </div>
         {myPlans.length === 0 && <p className="muted">Prvo napravi plan na stranici <Link to="/plans/new">Planovi</Link>.</p>}
       </section>

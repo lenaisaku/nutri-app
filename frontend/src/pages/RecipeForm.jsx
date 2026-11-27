@@ -63,16 +63,19 @@ const [safeFor, setSafeFor] = useState([])
         }
         setSaving(true)
         try {
+            let rid
             if (id) {
-                let rid = id
-                if (id) await api.updateRecipe(id, payload)
-                else rid = (await api.createRecipe(payload)).id
-                if (file) await api.uploadRecipeImage(rid, file)
-                nav(`/recipes/${rid}`)
+                await api.updateRecipe(id, payload)
+                rid = id
             } else {
                 const res = await api.createRecipe(payload)
-                nav(`/recipes/${res.id}`)
+                rid = res.id
             }
+
+            // Sačuvaj izabranu sliku i za novi i za postojeći recept.
+            if (file) await api.uploadRecipeImage(rid, file)
+
+            nav(`/recipes/${rid}`)
         } catch (err) {
             setMsg({ type: 'error', text: err.message })
             setSaving(false)

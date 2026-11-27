@@ -4,6 +4,7 @@ import Chip from '../components/Chip'
 import { useConfirm } from '../components/ConfirmDialog'
 import './Codebooks.css'
 import { useAuth } from '../auth/AuthContext'
+import Pagination from '../components/Pagination'
 
 const KINDS = [
   { key: 'allergens', label: 'Alergeni' },
@@ -23,6 +24,9 @@ export default function Codebooks() {
   const [msg, setMsg] = useState(null)
   const confirm = useConfirm()
   const [editing, setEditing] = useState(null)
+  const [nutrientEditing, setNutrientEditing] = useState(null)
+  const [page, setPage] = useState(1)
+  const PAGE_SIZE = 10
 
   const load = useCallback(
     () => api.adminLookups(kind).then(setItems).catch(() => setItems([])),
@@ -32,6 +36,8 @@ export default function Codebooks() {
 
   function switchKind(k) {
     setKind(k)
+    setPage(1)
+    setNutrientEditing(null)
     setName('')
     setNutrients([])
     setMsg(null)
@@ -60,6 +66,12 @@ export default function Codebooks() {
     if (!next || next === editing.name) return setEditing(null)
     await run(() => api.renameLookup(kind, editing.name, next), 'Preimenovano.')
     setEditing(null)
+  }
+
+  async function saveNutrients() {
+    if (!nutrientEditing) return
+    await run(() => api.updateLookupNutrients('goals', nutrientEditing.name, nutrientEditing.nutrients), 'Favorizovani nutrijenti su sačuvani.')
+    setNutrientEditing(null)
   }
 
   async function remove(item) {
@@ -112,7 +124,7 @@ export default function Codebooks() {
           <table className="table">
             <thead><tr><th>Naziv</th><th>Koristi se</th><th></th></tr></thead>
             <tbody>
-              {items.map(i => (
+              {items.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map(i => (
                 <tr key={i.name}>
                   <td>
                     {editing?.name === i.name ? (
@@ -128,18 +140,26 @@ export default function Codebooks() {
                         }}
                       />
                     ) : i.name}
+                    {kind === 'goals' && i.nutrients?.length > 0 && <div className="muted">Favorizuje: {i.nutrients.join(', ')}</div>}
+                    {kind === 'goals' && nutrientEditing?.name === i.name && (
+                      <div className="chips codebooks__nutrients">{NUTRIENTS.map(n => <Chip key={n} label={n} checked={nutrientEditing.nutrients.includes(n)} onChange={() => setNutrientEditing(v => ({ ...v, nutrients: toggle(v.nutrients, n) }))} />)}</div>
+                    )}
                   </td>
                   <td>{i.used}</td>
                   <td>
                     {isAdmin && (
                       <div className="row-actions">
-                        {editing?.name === i.name ? (
+                        {kind === 'goals' && nutrientEditing?.name === i.name ? (<>
+                          <button className="btn btn--sm" onClick={saveNutrients}>Sačuvaj nutrijente</button>
+                          <button className="btn btn--ghost btn--sm" onClick={() => setNutrientEditing(null)}>Otkaži</button>
+                        </>) : editing?.name === i.name ? (
                           <>
                             <button className="btn btn--sm" onClick={saveRename}>Sačuvaj</button>
                             <button className="btn btn--ghost btn--sm" onClick={() => setEditing(null)}>Otkaži</button>
                           </>
                         ) : (
                           <>
+                            {kind === 'goals' && <button className="btn btn--ghost btn--sm" onClick={() => setNutrientEditing({ name: i.name, nutrients: i.nutrients || [] })}>Nutrijenti</button>}
                             <button className="btn btn--ghost btn--sm" onClick={() => setEditing({ name: i.name, value: i.name })}>Preimenuj</button>
                             <button className="btn btn--outline-danger btn--sm" disabled={i.used > 0} onClick={() => remove(i)}>Obriši</button>
                           </>
@@ -153,6 +173,7 @@ export default function Codebooks() {
           </table>
         )}
       </section>
+      <Pagination page={page} pageSize={PAGE_SIZE} total={items.length} onChange={setPage} />
     </>
   )
 }

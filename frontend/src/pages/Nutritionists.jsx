@@ -14,6 +14,7 @@ export default function Nutritionists() {
   const [q, setQ] = useState('')
   const [page, setPage] = useState(1)
   const [msg, setMsg] = useState(null)
+  const [checking, setChecking] = useState(false)
 
   const loadAdvisor = useCallback(() => api.myAdvisor().then(setAdvisor).catch(() => setAdvisor(null)), [])
   useEffect(() => { loadAdvisor() }, [loadAdvisor])
@@ -24,6 +25,13 @@ export default function Nutritionists() {
     }, 250)
     return () => clearTimeout(t)
   }, [q, page])
+
+  async function refreshStatus() {
+    setChecking(true)
+    try { await loadAdvisor(); setMsg({ type: 'ok', text: 'Status saradnje je osvežen.' }) }
+    catch (e) { setMsg({ type: 'error', text: e.message }) }
+    finally { setChecking(false) }
+  }
 
   async function request(n) {
     setMsg(null)
@@ -67,9 +75,12 @@ export default function Nutritionists() {
               {advisor.status === 'pending' ? 'Zahtev na čekanju' : 'Aktivna saradnja'}
             </span>
           </div>
+          <div className="row-actions">
+          <button className="btn btn--ghost" onClick={refreshStatus} disabled={checking}>{checking ? 'Provera...' : 'Proveri status'}</button>
           <button className="btn btn--outline-danger" onClick={leave}>
             {advisor.status === 'pending' ? 'Otkaži zahtev' : 'Prekini saradnju'}
           </button>
+          </div>
         </section>
       )}
       {advisor?.status === 'active' && (

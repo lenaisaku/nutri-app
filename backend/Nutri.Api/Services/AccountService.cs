@@ -39,9 +39,9 @@ public class AccountService : IAccountService
         var link = $"{_front}/reset-password?token={token}";
         await _email.SendAsync(user.Email, "Resetovanje lozinke - NutriApp",
             $"<p>Zdravo, {System.Net.WebUtility.HtmlEncode(user.Name)}.</p>" +
-            $"<p>Za novu lozinku klikni ovde (link važi 30 minuta):</p>" +
+            $"<p>Za novu lozinku kliknite ovde (link važi 30 minuta):</p>" +
             $"<p><a href=\"{link}\">Postavi novu lozinku</a></p>" +
-            "<p>Ako nisi tražila reset, ignoriši ovu poruku.</p>");
+            "<p>Ako niste tražili reset, ignorišite ovu poruku.</p>");
     }
 
     public async Task<string?> ResetPasswordAsync(string token, string newPassword)

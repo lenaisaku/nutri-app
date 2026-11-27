@@ -32,9 +32,9 @@ public class LookupRepository : ILookupRepository
         return await session.ExecuteReadAsync(async tx =>
         {
             var cursor = await tx.RunAsync(
-                $"MATCH (n:{label}) RETURN n.name AS name, COUNT {{ (n)<--() }} AS used ORDER BY name");
+                $"MATCH (n:{label}) OPTIONAL MATCH (n)-[:PRIORITIZES]->(x:Nutrient) RETURN n.name AS name, COUNT {{ (n)<--() }} AS used, collect(x.name) AS nutrients ORDER BY name");
             var records = await cursor.ToListAsync();
-            return records.Select(r => new LookupItemDto(r["name"].As<string>(), r["used"].As<long>())).ToList();
+            return records.Select(r => new LookupItemDto(r["name"].As<string>(), r["used"].As<long>(), r["nutrients"].As<List<string>>())).ToList();
         });
     }
 
@@ -77,6 +77,23 @@ public class LookupRepository : ILookupRepository
                 return "Stavka sa tim nazivom već postoji";
 
             await tx.RunAsync($"MATCH (n:{label} {{name:$oldName}}) SET n.name = $newName", new { oldName, newName });
+            return null;
+        });
+    }
+
+
+    public async Task<string?> UpdateNutrientsAsync(string kind, string name, List<string>? nutrients)
+    {
+        if (kind != "goals") return "Nutrijenti se mogu podešavati samo za ciljeve";
+        await using var session = _driver.AsyncSession();
+        return await session.ExecuteWriteAsync(async tx =>
+        {
+            var exists = await Count(tx, "MATCH (g:Goal {name:$name}) RETURN count(g) AS n", new { name });
+            if (exists == 0) return "Cilj ne postoji";
+            await tx.RunAsync("MATCH (g:Goal {name:$name})-[r:PRIORITIZES]->() DELETE r", new { name });
+            if (nutrients is { Count: > 0 })
+                await tx.RunAsync(@"MATCH (g:Goal {name:$name}) UNWIND $nutrients AS x
+                                   MATCH (n:Nutrient {name:x}) MERGE (g)-[:PRIORITIZES]->(n)", new { name, nutrients });
             return null;
         });
     }

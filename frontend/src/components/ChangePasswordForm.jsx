@@ -25,19 +25,19 @@ export default function ChangePasswordForm() {
   }
 
   return (
-    <form className="security__form" onSubmit={submit}>
+    <form className="security__form" onSubmit={submit} autoComplete="off">
       <h4>Promena lozinke</h4>
       <label className="field">
         <span>Trenutna lozinka</span>
-        <input type="password" value={current} onChange={e => setCurrent(e.target.value)} required />
+        <input type="password" name="current-password" autoComplete="current-password" value={current} onChange={e => setCurrent(e.target.value)} required />
       </label>
       <label className="field">
         <span>Nova lozinka</span>
-        <input type="password" minLength={6} value={next} onChange={e => setNext(e.target.value)} required />
+        <input type="password" name="new-password" autoComplete="new-password" minLength={6} value={next} onChange={e => setNext(e.target.value)} required />
       </label>
       <label className="field">
         <span>Ponovi novu lozinku</span>
-        <input type="password" minLength={6} value={repeat} onChange={e => setRepeat(e.target.value)} required />
+        <input type="password" name="confirm-new-password" autoComplete="new-password" minLength={6} value={repeat} onChange={e => setRepeat(e.target.value)} required />
       </label>
       {msg && <div className={`alert alert--${msg.type}`}>{msg.text}</div>}
       <div><button className="btn" type="submit" disabled={loading}>Promeni lozinku</button></div>

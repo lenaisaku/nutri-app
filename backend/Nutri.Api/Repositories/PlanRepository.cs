@@ -54,22 +54,38 @@ COLLECT { MATCH (p)-[:SUITABLE_FOR]->(a:Allergen) RETURN a.name AS n ORDER BY n 
             var foods = await tx.RunAsync(
                 @"MATCH (:Plan {id:$id})-[x:INCLUDES]->(f:Food)
                   RETURN x.day AS day, x.mealType AS mealType, f.id AS refId, f.name AS name,
-                         x.amount AS amount, x.amount / 100.0 * f.caloriesPer100g AS kcal", new { id });
+                         x.amount AS amount, x.amount / 100.0 * f.caloriesPer100g AS kcal,
+                         x.amount / 100.0 * coalesce([(f)-[rp:CONTAINS]->(:Nutrient {name:'Protein'}) | rp.amountPer100g][0], 0) AS protein,
+                         x.amount / 100.0 * coalesce([(f)-[rc:CONTAINS]->(:Nutrient {name:'Ugljeni hidrati'}) | rc.amountPer100g][0], 0) AS carbs,
+                         x.amount / 100.0 * coalesce([(f)-[rf:CONTAINS]->(:Nutrient {name:'Masti'}) | rf.amountPer100g][0], 0) AS fat", new { id });
             foreach (var r in await foods.ToListAsync())
                 items.Add(new PlanItemDto(Convert.ToInt32(r["day"]), r["mealType"].As<string>(),
                     r["refId"].As<string>(), null, r["name"].As<string>(),
-                    Convert.ToDouble(r["amount"]), "g", Math.Round(Convert.ToDouble(r["kcal"]), 0)));
+                    Convert.ToDouble(r["amount"]), "g", Math.Round(Convert.ToDouble(r["kcal"]), 0),
+                    Math.Round(Convert.ToDouble(r["protein"]), 1), Math.Round(Convert.ToDouble(r["carbs"]), 1), Math.Round(Convert.ToDouble(r["fat"]), 1)));
 
             var recipes = await tx.RunAsync(
                 @"MATCH (:Plan {id:$id})-[x:INCLUDES_RECIPE]->(r:Recipe)
                   CALL { WITH r OPTIONAL MATCH (r)-[i:HAS_INGREDIENT]->(f:Food)
                          RETURN sum(i.grams / 100.0 * coalesce(f.caloriesPer100g, 0)) AS total }
+                  CALL { WITH r OPTIONAL MATCH (r)-[i:HAS_INGREDIENT]->(f:Food)
+                         OPTIONAL MATCH (f)-[n:CONTAINS]->(:Nutrient {name:'Protein'})
+                         RETURN sum(i.grams / 100.0 * coalesce(n.amountPer100g, 0)) AS protein }
+                  CALL { WITH r OPTIONAL MATCH (r)-[i:HAS_INGREDIENT]->(f:Food)
+                         OPTIONAL MATCH (f)-[n:CONTAINS]->(:Nutrient {name:'Ugljeni hidrati'})
+                         RETURN sum(i.grams / 100.0 * coalesce(n.amountPer100g, 0)) AS carbs }
+                  CALL { WITH r OPTIONAL MATCH (r)-[i:HAS_INGREDIENT]->(f:Food)
+                         OPTIONAL MATCH (f)-[n:CONTAINS]->(:Nutrient {name:'Masti'})
+                         RETURN sum(i.grams / 100.0 * coalesce(n.amountPer100g, 0)) AS fat }
                   RETURN x.day AS day, x.mealType AS mealType, r.id AS refId, r.name AS name,
-                         x.amount AS amount, x.amount * total / r.servings AS kcal", new { id });
+                         x.amount AS amount, x.amount * total / r.servings AS kcal,
+                         x.amount * protein / r.servings AS protein, x.amount * carbs / r.servings AS carbs,
+                         x.amount * fat / r.servings AS fat", new { id });
             foreach (var r in await recipes.ToListAsync())
                 items.Add(new PlanItemDto(Convert.ToInt32(r["day"]), r["mealType"].As<string>(),
                     null, r["refId"].As<string>(), r["name"].As<string>(),
-                    Convert.ToDouble(r["amount"]), "porcija", Math.Round(Convert.ToDouble(r["kcal"]), 0)));
+                    Convert.ToDouble(r["amount"]), "porcija", Math.Round(Convert.ToDouble(r["kcal"]), 0),
+                    Math.Round(Convert.ToDouble(r["protein"]), 1), Math.Round(Convert.ToDouble(r["carbs"]), 1), Math.Round(Convert.ToDouble(r["fat"]), 1)));
 
             items = items.OrderBy(i => i.Day)
                          .ThenBy(i => Array.IndexOf(PlanMealTypes.All, i.MealType))
