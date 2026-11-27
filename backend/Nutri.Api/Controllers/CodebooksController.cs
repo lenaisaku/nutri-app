@@ -50,7 +50,7 @@ public class CodebooksController : ControllerBase
 
 
     [HttpPut("{kind}/{name}/nutrients")]
-    [Authorize(Roles = Roles.Admin)]
+    [Authorize(Roles = Roles.Staff)]
     public async Task<IActionResult> UpdateNutrients(string kind, string name, LookupNutrientsDto dto)
     {
         var error = await _lookups.UpdateNutrientsAsync(kind, name, dto.Nutrients);

@@ -85,56 +85,96 @@ function Sessions() {
   )
 }
 
+function shortId(value) {
+  if (!value) return '—'
+  return value.length > 12 ? `${value.slice(0, 8)}…${value.slice(-4)}` : value
+}
+
+function formatEventTime(value) {
+  if (!value) return '—'
+  const date = new Date(value)
+  return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString('sr-RS')
+}
+
 function Events() {
   const { data, error } = usePolling(api.eventMonitor)
   if (!data) return <p className="loading">{error || 'Učitavanje...'}</p>
 
   return (
     <div className="stack">
+      <section className="sys__intro card">
+        <h3>Šta prikazuje monitor događaja?</h3>
+        <p>
+          Kada korisnik unese obrok, aplikacija beleži događaj u Redis-u. Pozadinski
+          proces preuzima događaj, proverava dnevni kalorijski cilj i po potrebi šalje
+          korisniku obaveštenje. Ovaj ekran prikazuje koliko je događaja zabeleženo,
+          kako se obrađuju i da li je bilo grešaka.
+        </p>
+        <span className="sys__updated">Podaci se automatski osvežavaju svakih 5 sekundi.</span>
+      </section>
+
       <section className="grid grid--stats">
-        <Stat label="Događaja u streamu" value={data.streamLength} />
-        <Stat label="Obrađeno" value={data.processed} />
-        <Stat label="Neuspešno" value={data.failed} />
+        <Stat label="Ukupno zabeleženih događaja" value={data.streamLength} />
+        <Stat label="Uspešno obrađeno" value={data.processed} />
+        <Stat label="Neuspešno obrađeno" value={data.failed} />
         <Stat label="Poslato obaveštenja" value={data.notificationsSent} />
       </section>
 
       <section className="card">
-        <h3>Consumer grupe</h3>
-        <p className="muted">Stream <code>events:meals</code>. Pending = pročitano, a nepotvrđeno; lag = čeka na obradu.</p>
-        {data.groups.length === 0 ? <p className="empty">Nema grupa.</p> : (
-          <table className="table">
-            <thead><tr><th>Grupa</th><th>Consumera</th><th>Pending</th><th>Lag</th></tr></thead>
-            <tbody>
-              {data.groups.map(g => (
-                <tr key={g.name}>
-                  <td>{g.name}</td><td>{g.consumers}</td>
-                  <td>{g.pending > 0 ? <span className="badge badge--red">{g.pending}</span> : 0}</td>
-                  <td>{g.lag ?? '-'}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </section>
-
-      <section className="card">
-        <h3>Poslednji događaji</h3>
-        {data.recent.length === 0 ? <p className="empty">Još nema događaja. Unesi obrok kao korisnik.</p> : (
+        <div className="sys__section-heading">
+          <div>
+            <h3>Status obrade događaja</h3>
+            <p className="muted">Tehnički pregled Redis procesa koji obrađuje unose obroka.</p>
+          </div>
+        </div>
+        {data.groups.length === 0 ? <p className="empty">Trenutno nema aktivnih grupa za obradu.</p> : (
           <div className="table-wrap">
-            <table className="table">
-              <thead><tr><th>Vreme</th><th>Korisnik</th><th>Datum</th><th>Namirnica</th></tr></thead>
+            <table className="table sys__events-table">
+              <thead><tr><th>Proces</th><th>Aktivnih radnika</th><th>Čeka potvrdu</th><th>Čeka obradu</th></tr></thead>
               <tbody>
-                {data.recent.map(e => (
-                  <tr key={e.id}>
-                    <td>{new Date(e.time).toLocaleTimeString('sr-RS')}</td>
-                    <td className="sys__mono">{e.userId.slice(0, 8)}…</td>
-                    <td>{e.date}</td><td>{e.foodId}</td>
+                {data.groups.map(g => (
+                  <tr key={g.name}>
+                    <td><span className="sys__group-name">{g.name}</span></td>
+                    <td>{g.consumers}</td>
+                    <td>{g.pending > 0 ? <span className="badge badge--red">{g.pending}</span> : <span className="sys__zero">0</span>}</td>
+                    <td>{g.lag ?? 'Nije dostupno'}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         )}
+        <div className="sys__glossary">
+          <p><strong>Čeka potvrdu:</strong> događaj je preuzet, ali još nije potvrđeno da je obrada završena.</p>
+          <p><strong>Čeka obradu:</strong> događaji koji još nisu preuzeti za obradu.</p>
+        </div>
+      </section>
+
+      <section className="card">
+        <div className="sys__section-heading">
+          <div>
+            <h3>Poslednji zabeleženi unosi obroka</h3>
+            <p className="muted">Prikaz poslednjih 10 događaja iz sistema.</p>
+          </div>
+        </div>
+        {data.recent.length === 0 ? <p className="empty">Još nema događaja. Unesi obrok kao korisnik da bi se pojavio zapis.</p> : (
+          <div className="table-wrap">
+            <table className="table sys__events-table">
+              <thead><tr><th>Vreme događaja</th><th>Korisnik (ID)</th><th>Datum obroka</th><th>Namirnica (ID)</th></tr></thead>
+              <tbody>
+                {data.recent.map(e => (
+                  <tr key={e.id}>
+                    <td className="sys__event-time">{formatEventTime(e.time)}</td>
+                    <td><code className="sys__id" title={e.userId || ''}>{shortId(e.userId)}</code></td>
+                    <td>{e.date || '—'}</td>
+                    <td><code className="sys__id" title={e.foodId || ''}>{shortId(e.foodId)}</code></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <p className="sys__footnote">ID vrednosti su tehničke oznake iz baze, a ne nazivi korisnika i namirnica.</p>
       </section>
     </div>
   )
@@ -192,7 +232,7 @@ export default function System() {
   return (
     <>
       <h1>Sistem</h1>
-      <p className="page__subtitle">Pregled aktivnosti u realnom vremenu i obaveštenja za korisnike.</p>
+      <p className="page__subtitle">Administracija sesija, praćenje obrade događaja i slanje obaveštenja korisnicima.</p>
       <div className="systabs">
         {TABS.map(t => (
           <button key={t.key} className={`systabs__tab ${tab === t.key ? 'systabs__tab--on' : ''}`} onClick={() => setTab(t.key)}>

@@ -17,6 +17,7 @@ const toggle = (list, name) => (list.includes(name) ? list.filter(x => x !== nam
 export default function Codebooks() {
   const { user } = useAuth()
   const isAdmin = user.role === 'Admin'
+  const isStaff = user.role === 'Admin' || user.role === 'Nutritionist'
   const [kind, setKind] = useState('allergens')
   const [items, setItems] = useState([])
   const [name, setName] = useState('')
@@ -87,7 +88,7 @@ export default function Codebooks() {
   return (
     <>
       <h1>Šifarnici</h1>
-      <p className="page__subtitle">{isAdmin ? 'Alergeni, ciljevi i kategorije...' : 'Možeš da dodaš novu stavku. Izmenu i brisanje radi administrator.'}</p>
+      <p className="page__subtitle">{isAdmin ? 'Upravljaj alergenima, ciljevima, kategorijama i favorizovanim nutrijentima.' : 'Možeš da dodaješ stavke i menjaš nutrijente koje ciljevi favorizuju. Izmenu naziva i brisanje radi administrator.'}</p>
 
       <div className="tabs">
         {KINDS.map(k => (
@@ -147,21 +148,23 @@ export default function Codebooks() {
                   </td>
                   <td>{i.used}</td>
                   <td>
-                    {isAdmin && (
+                    {(isStaff || isAdmin) && (
                       <div className="row-actions">
-                        {kind === 'goals' && nutrientEditing?.name === i.name ? (<>
+                        {isStaff && kind === 'goals' && nutrientEditing?.name === i.name ? (<>
                           <button className="btn btn--sm" onClick={saveNutrients}>Sačuvaj nutrijente</button>
                           <button className="btn btn--ghost btn--sm" onClick={() => setNutrientEditing(null)}>Otkaži</button>
-                        </>) : editing?.name === i.name ? (
+                        </>) : isAdmin && editing?.name === i.name ? (
                           <>
                             <button className="btn btn--sm" onClick={saveRename}>Sačuvaj</button>
                             <button className="btn btn--ghost btn--sm" onClick={() => setEditing(null)}>Otkaži</button>
                           </>
                         ) : (
                           <>
-                            {kind === 'goals' && <button className="btn btn--ghost btn--sm" onClick={() => setNutrientEditing({ name: i.name, nutrients: i.nutrients || [] })}>Nutrijenti</button>}
-                            <button className="btn btn--ghost btn--sm" onClick={() => setEditing({ name: i.name, value: i.name })}>Preimenuj</button>
-                            <button className="btn btn--outline-danger btn--sm" disabled={i.used > 0} onClick={() => remove(i)}>Obriši</button>
+                            {isStaff && kind === 'goals' && <button className="btn btn--ghost btn--sm" onClick={() => setNutrientEditing({ name: i.name, nutrients: i.nutrients || [] })}>Nutrijenti</button>}
+                            {isAdmin && <>
+                              <button className="btn btn--ghost btn--sm" onClick={() => setEditing({ name: i.name, value: i.name })}>Preimenuj</button>
+                              <button className="btn btn--outline-danger btn--sm" disabled={i.used > 0} onClick={() => remove(i)}>Obriši</button>
+                            </>}
                           </>
                         )}
                       </div>
