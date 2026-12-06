@@ -20,6 +20,7 @@ const LABELS = {
   CLIENT_PREFS_UPDATED: 'Nutricionista izmenio ciljeve/alergije klijenta',
   ANNOUNCEMENT_SENT: 'Obaveštenje poslato',
   SESSIONS_REVOKED: 'Korisnik odjavljen',
+  LOOKUP_ADJUST_UPDATED: 'Šifarnik: kalorijsko prilagođavanje',
 }
 
 export default function AuditLog() {

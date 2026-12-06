@@ -82,4 +82,7 @@ MATCH (food:Food {id:x.id})
 UNWIND [['Protein', x.p], ['Ugljeni hidrati', x.c], ['Masti', x.fat], ['Vlakna', x.v]] AS n
 MATCH (nu:Nutrient {name:n[0]})
 MERGE (food)-[r:CONTAINS]->(nu) SET r.amountPer100g = n[1];
- da li ovo da dodam u moj chyper i da pokrenem u browseru
+
+
+MATCH (g:Goal {name:'Gubitak težine'}) WHERE g.calorieAdjust IS NULL SET g.calorieAdjust = -15;
+MATCH (g:Goal {name:'Povećanje mišićne mase'}) WHERE g.calorieAdjust IS NULL SET g.calorieAdjust = 10;

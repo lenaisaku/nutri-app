@@ -19,10 +19,18 @@ public class LookupRepository : ILookupRepository
     {
         await using var session = _driver.AsyncSession();
         return await session.ExecuteReadAsync(async tx =>
-            new LookupsDto(
-                await Names(tx, "Goal"),
-                await Names(tx, "Allergen"),
-                await Names(tx, "Category")));
+        {
+            var goals = await Names(tx, "Goal");
+            var allergens = await Names(tx, "Allergen");
+            var categories = await Names(tx, "Category");
+
+            var cursor = await tx.RunAsync(
+                "MATCH (g:Goal) RETURN g.name AS name, coalesce(g.calorieAdjust, 0) AS adj");
+            var records = await cursor.ToListAsync();
+            var adjust = records.ToDictionary(r => r["name"].As<string>(), r => (int)r["adj"].As<long>());
+
+            return new LookupsDto(goals, allergens, categories, adjust);
+        });
     }
 
     public async Task<List<LookupItemDto>?> ListAsync(string kind)
@@ -32,13 +40,17 @@ public class LookupRepository : ILookupRepository
         return await session.ExecuteReadAsync(async tx =>
         {
             var cursor = await tx.RunAsync(
-                $"MATCH (n:{label}) OPTIONAL MATCH (n)-[:PRIORITIZES]->(x:Nutrient) RETURN n.name AS name, COUNT {{ (n)<--() }} AS used, collect(x.name) AS nutrients ORDER BY name");
+     $"MATCH (n:{label}) OPTIONAL MATCH (n)-[:PRIORITIZES]->(x:Nutrient) RETURN n.name AS name, COUNT {{ (n)<--() }} AS used, collect(x.name) AS nutrients, n.calorieAdjust AS adjust ORDER BY name");
             var records = await cursor.ToListAsync();
-            return records.Select(r => new LookupItemDto(r["name"].As<string>(), r["used"].As<long>(), r["nutrients"].As<List<string>>())).ToList();
+            return records.Select(r => new LookupItemDto(
+                r["name"].As<string>(),
+                r["used"].As<long>(),
+                r["nutrients"].As<List<string>>(),
+                r["adjust"].As<long?>() is long a ? (int)a : (int?)null)).ToList();
         });
     }
 
-    public async Task<string?> AddAsync(string kind, string name, List<string>? nutrients)
+    public async Task<string?> AddAsync(string kind, string name, List<string>? nutrients, int? calorieAdjust)
     {
         if (!Labels.TryGetValue(kind, out var label)) return "Nepoznata vrsta šifarnika";
         name = name.Trim();
@@ -58,6 +70,10 @@ public class LookupRepository : ILookupRepository
                       MATCH (n:Nutrient {name:x})
                       MERGE (g)-[:PRIORITIZES]->(n)",
                     new { name, nutrients });
+            if (label == "Goal" && calorieAdjust is not null)
+                await tx.RunAsync("MATCH (g:Goal {name:$name}) SET g.calorieAdjust = $adj",
+                    new { name, adj = calorieAdjust.Value });
+
             return null;
         });
     }
@@ -110,6 +126,19 @@ public class LookupRepository : ILookupRepository
             if (used > 0) return $"Stavka se koristi ({used}) i ne može da se obriše";
 
             await tx.RunAsync($"MATCH (n:{label} {{name:$name}}) DETACH DELETE n", new { name });
+            return null;
+        });
+    }
+
+    public async Task<string?> UpdateCalorieAdjustAsync(string kind, string name, int percent)
+    {
+        if (kind != "goals") return "Kalorijsko prilagođavanje postoji samo za ciljeve";
+        await using var session = _driver.AsyncSession();
+        return await session.ExecuteWriteAsync(async tx =>
+        {
+            if (await Count(tx, "MATCH (g:Goal {name:$name}) RETURN count(g) AS n", new { name }) == 0)
+                return "Cilj ne postoji";
+            await tx.RunAsync("MATCH (g:Goal {name:$name}) SET g.calorieAdjust = $percent", new { name, percent });
             return null;
         });
     }

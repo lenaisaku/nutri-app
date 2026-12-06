@@ -19,8 +19,8 @@ public record UpdateProfileDto(
 
 public record PreferencesDto(List<string> Goals, List<string> Allergens);
 
-public record LookupsDto(List<string> Goals, List<string> Allergens, List<string> Categories);
-
+public record LookupsDto(List<string> Goals, List<string> Allergens, List<string> Categories,
+    Dictionary<string, int>? GoalAdjust = null);
 public record ChangeRoleDto([Required] string Role);
 
 public record CountsDto(long Users, long Nutritionists, long Pending, long Blocked, long Foods);

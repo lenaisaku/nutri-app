@@ -13,7 +13,7 @@ const KINDS = [
 ]
 const NUTRIENTS = ['Protein', 'Ugljeni hidrati', 'Masti', 'Vlakna']
 const toggle = (list, name) => (list.includes(name) ? list.filter(x => x !== name) : [...list, name])
-
+const adjustLabel = p => (!p ? 'održavanje (0%)' : p < 0 ? `deficit ${Math.abs(p)}%` : `suficit ${p}%`)
 export default function Codebooks() {
   const { user } = useAuth()
   const isAdmin = user.role === 'Admin'
@@ -28,7 +28,7 @@ export default function Codebooks() {
   const [nutrientEditing, setNutrientEditing] = useState(null)
   const [page, setPage] = useState(1)
   const PAGE_SIZE = 10
-
+  const [adjust, setAdjust] = useState('')
   const load = useCallback(
     () => api.adminLookups(kind).then(setItems).catch(() => setItems([])),
     [kind]
@@ -42,6 +42,7 @@ export default function Codebooks() {
     setName('')
     setNutrients([])
     setMsg(null)
+    setAdjust('')
   }
 
   async function run(action, okText) {
@@ -57,9 +58,13 @@ export default function Codebooks() {
 
   async function add(e) {
     e.preventDefault()
-    await run(() => api.addLookup(kind, name, kind === 'goals' ? nutrients : null), 'Dodato.')
+    await run(
+      () => api.addLookup(kind, name, kind === 'goals' ? nutrients : null,
+        kind === 'goals' && adjust !== '' ? Number(adjust) : null),
+      'Dodato.')
     setName('')
     setNutrients([])
+    setAdjust('')
   }
 
   async function saveRename() {
@@ -71,7 +76,11 @@ export default function Codebooks() {
 
   async function saveNutrients() {
     if (!nutrientEditing) return
-    await run(() => api.updateLookupNutrients('goals', nutrientEditing.name, nutrientEditing.nutrients), 'Favorizovani nutrijenti su sačuvani.')
+    const { name, nutrients, adjust } = nutrientEditing
+    await run(async () => {
+      await api.updateLookupNutrients('goals', name, nutrients)
+      await api.updateLookupCalorieAdjust(name, Number(adjust) || 0)
+    }, 'Cilj je sačuvan.')
     setNutrientEditing(null)
   }
 
@@ -112,6 +121,11 @@ export default function Codebooks() {
                 <Chip key={n} label={n} checked={nutrients.includes(n)} onChange={() => setNutrients(toggle(nutrients, n))} />
               ))}
             </div>
+            <label className="codebooks__adjust">
+              Kalorije (%):
+              <input type="number" min="-30" max="30" step="1" placeholder="0" value={adjust} onChange={e => setAdjust(e.target.value)} />
+              <span className="muted">negativno = deficit (gubitak), pozitivno = suficit (masa), prazno = održavanje</span>
+            </label>
           </>
         )}
       </form>
@@ -142,8 +156,19 @@ export default function Codebooks() {
                       />
                     ) : i.name}
                     {kind === 'goals' && i.nutrients?.length > 0 && <div className="muted">Favorizuje: {i.nutrients.join(', ')}</div>}
+                    {kind === 'goals' && <div className="muted">Kalorije: {adjustLabel(i.calorieAdjust)}</div>}
                     {kind === 'goals' && nutrientEditing?.name === i.name && (
-                      <div className="chips codebooks__nutrients">{NUTRIENTS.map(n => <Chip key={n} label={n} checked={nutrientEditing.nutrients.includes(n)} onChange={() => setNutrientEditing(v => ({ ...v, nutrients: toggle(v.nutrients, n) }))} />)}</div>
+                      <>
+                        <div className="chips codebooks__nutrients">
+                          {NUTRIENTS.map(n => <Chip key={n} label={n} checked={nutrientEditing.nutrients.includes(n)} onChange={() => setNutrientEditing(v => ({ ...v, nutrients: toggle(v.nutrients, n) }))} />)}
+                        </div>
+                        <label className="codebooks__adjust">
+                          Kalorije (%):
+                          <input type="number" min="-30" max="30" step="1" value={nutrientEditing.adjust}
+                            onChange={e => setNutrientEditing(v => ({ ...v, adjust: e.target.value }))} />
+                          <span className="muted">negativno = deficit, pozitivno = suficit</span>
+                        </label>
+                      </>
                     )}
                   </td>
                   <td>{i.used}</td>
@@ -160,7 +185,7 @@ export default function Codebooks() {
                           </>
                         ) : (
                           <>
-                            {isStaff && kind === 'goals' && <button className="btn btn--ghost btn--sm" onClick={() => setNutrientEditing({ name: i.name, nutrients: i.nutrients || [] })}>Nutrijenti</button>}
+                            {isStaff && kind === 'goals' && <button className="btn btn--ghost btn--sm" onClick={() => setNutrientEditing({ name: i.name, nutrients: i.nutrients || [], adjust: i.calorieAdjust ?? 0 })}>Podesi cilj</button>}
                             {isAdmin && <>
                               <button className="btn btn--ghost btn--sm" onClick={() => setEditing({ name: i.name, value: i.name })}>Preimenuj</button>
                               <button className="btn btn--outline-danger btn--sm" disabled={i.used > 0} onClick={() => remove(i)}>Obriši</button>

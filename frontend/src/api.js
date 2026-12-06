@@ -59,7 +59,8 @@ export const api = {
   updateFood: (id, data) => req(`/api/foods/${id}`, 'PUT', data),
 
   adminLookups: kind => req(`/api/codebooks/${kind}`),
-addLookup: (kind, name, nutrients) => req(`/api/codebooks/${kind}`, 'POST', { name, nutrients }),
+addLookup: (kind, name, nutrients, calorieAdjust) => req(`/api/codebooks/${kind}`, 'POST', { name, nutrients, calorieAdjust }),
+updateLookupCalorieAdjust: (name, percent) => req(`/api/codebooks/goals/${encodeURIComponent(name)}/calorie-adjust`, 'PUT', { percent }),
 renameLookup: (kind, oldName, name) => req(`/api/codebooks/${kind}/${encodeURIComponent(oldName)}`, 'PUT', { name }),
 updateLookupNutrients: (kind, name, nutrients) => req(`/api/codebooks/${kind}/${encodeURIComponent(name)}/nutrients`, 'PUT', { nutrients }),
 deleteLookup: (kind, name) => req(`/api/codebooks/${kind}/${encodeURIComponent(name)}`, 'DELETE'),

@@ -67,15 +67,28 @@ export default function Profile() {
         !sameList(allergens, initial.allergens)
 
     function suggest() {
-        const kcal = suggestCalories({
+        const r = suggestCalories({
             heightCm: toNum(form.heightCm),
             weightKg: toNum(form.weightKg),
             birthYear: toNum(form.birthYear),
             gender: form.gender,
             activityLevel: form.activityLevel,
+            goals,
+            goalAdjust: lookups.goalAdjust ?? {},
         })
-        if (kcal) setForm(f => ({ ...f, dailyCalorieGoal: kcal }))
-        else setMsg({ type: 'error', text: 'Za predlog unesi visinu, težinu, godinu rođenja i fizičku aktivnost.' })
+        if (!r) {
+            return setMsg({ type: 'error', text: 'Za predlog unesi visinu, težinu, godinu rođenja i fizičku aktivnost.' })
+        }
+        setForm(f => ({ ...f, dailyCalorieGoal: r.kcal }))
+
+        const pct = Math.round(Math.abs(r.adjust) * 100)
+        let text = r.adjust < 0
+            ? `Održavanje težine je oko ${r.maintenance} kcal, predlog je ${pct}% manje (deficit).`
+            : r.adjust > 0
+                ? `Održavanje težine je oko ${r.maintenance} kcal, predlog je ${pct}% više (suficit).`
+                : `Predlog je održavanje težine (${r.maintenance} kcal). Izaberi cilj da bi se uračunao deficit ili suficit.`
+        if (r.limited) text += ' Predlog je podignut na bezbedan minimum.'
+        setMsg({ type: 'ok', text })
     }
 
     async function submit(e) {

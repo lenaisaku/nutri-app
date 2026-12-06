@@ -32,7 +32,7 @@ public class CodebooksController : ControllerBase
     [HttpPost("{kind}")]
     public async Task<IActionResult> Add(string kind, LookupCreateDto dto)
     {
-        var error = await _lookups.AddAsync(kind, dto.Name, dto.Nutrients);
+        var error = await _lookups.AddAsync(kind, dto.Name, dto.Nutrients, dto.CalorieAdjust);
         if (error is not null) return BadRequest(new { message = error });
         await _audit.LogAsync(User.GetUserId(), "LOOKUP_ADDED", dto.Name.Trim(), kind);
         return NoContent();
@@ -56,6 +56,16 @@ public class CodebooksController : ControllerBase
         var error = await _lookups.UpdateNutrientsAsync(kind, name, dto.Nutrients);
         if (error is not null) return BadRequest(new { message = error });
         await _audit.LogAsync(User.GetUserId(), "LOOKUP_NUTRIENTS_UPDATED", name, kind);
+        return NoContent();
+    }
+
+    [HttpPut("{kind}/{name}/calorie-adjust")]
+    [Authorize(Roles = Roles.Staff)]
+    public async Task<IActionResult> UpdateCalorieAdjust(string kind, string name, LookupCalorieAdjustDto dto)
+    {
+        var error = await _lookups.UpdateCalorieAdjustAsync(kind, name, dto.Percent);
+        if (error is not null) return BadRequest(new { message = error });
+        await _audit.LogAsync(User.GetUserId(), "LOOKUP_ADJUST_UPDATED", name, $"{dto.Percent}%");
         return NoContent();
     }
 
