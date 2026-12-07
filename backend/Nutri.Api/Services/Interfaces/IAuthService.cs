@@ -7,7 +7,7 @@ public record LoginResult(User? User, string? Token, string? Error);
 
 public interface IAuthService
 {
-    Task<User?> RegisterAsync(RegisterDto dto);   // null = email vec postoji
-    Task<LoginResult?> LoginAsync(LoginDto dto);  // null = pogresni podaci
+    Task<User?> RegisterAsync(RegisterDto dto);   
+    Task<LoginResult?> LoginAsync(LoginDto dto);  
     Task<User?> GetUserAsync(string userId);
 }

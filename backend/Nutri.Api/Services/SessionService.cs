@@ -39,7 +39,7 @@ public class SessionService : ISessionService
         if (entries.Length == 0) return null;
 
         var d = entries.ToDictionary(e => e.Name.ToString(), e => e.Value.ToString());
-        await _db.KeyExpireAsync(Key(token), Ttl);   // sliding expiration
+        await _db.KeyExpireAsync(Key(token), Ttl);  
         return new SessionInfo(d["userId"], d["role"]);
     }
 
@@ -58,7 +58,7 @@ public class SessionService : ISessionService
             if (await _db.KeyExistsAsync(Key(token)))
                 await _db.HashSetAsync(Key(token), "role", role);
             else
-                await _db.SetRemoveAsync(UserKey(userId), token);   // istekla sesija
+                await _db.SetRemoveAsync(UserKey(userId), token);  
         }
     }
 

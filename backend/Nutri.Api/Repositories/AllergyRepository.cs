@@ -27,7 +27,6 @@ public class AllergyRepository : IAllergyRepository
         await using var session = _driver.AsyncSession();
         return await session.ExecuteReadAsync(async tx =>
         {
-            // 1) eksplicitno slicne namirnice (SIMILAR_TO), bez korisnikovih alergena
             var similar = await tx.RunAsync(
                 @"MATCH (f:Food {id:$foodId})-[s:SIMILAR_TO]-(alt:Food)
                   WHERE alt <> f
@@ -36,7 +35,6 @@ public class AllergyRepository : IAllergyRepository
                   ORDER BY score DESC LIMIT $limit",
                 new { userId, foodId, limit });
 
-            // 2) ista kategorija, najblize po kalorijama (dopuna ako nema dovoljno slicnih)
             var sameCategory = await tx.RunAsync(
                 @"MATCH (f:Food {id:$foodId})-[:IN_CATEGORY]->(:Category)<-[:IN_CATEGORY]-(alt:Food)
                   WHERE alt <> f

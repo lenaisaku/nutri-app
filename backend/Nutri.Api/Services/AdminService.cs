@@ -59,7 +59,7 @@ public class AdminService : IAdminService
         if (user is null) return error;
 
         await _users.SetBlockedAsync(userId, blocked);
-        if (blocked) await _sessions.RevokeAllAsync(userId);   // odmah odjavljen sa svih uredjaja
+        if (blocked) await _sessions.RevokeAllAsync(userId);   
         await _audit.LogAsync(actorId, blocked ? "USER_BLOCKED" : "USER_UNBLOCKED", user.Email);
         return null;
     }

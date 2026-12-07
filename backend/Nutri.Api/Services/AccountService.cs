@@ -50,7 +50,7 @@ public class AccountService : IAccountService
         if (userId is null) return "Link je nevažeći ili je istekao";
 
         await _users.UpdatePasswordAsync(userId, BCrypt.Net.BCrypt.HashPassword(newPassword));
-        await _sessions.RevokeAllAsync(userId);   // svi uredjaji se odjavljuju
+        await _sessions.RevokeAllAsync(userId);   
         return null;
     }
 
@@ -63,7 +63,7 @@ public class AccountService : IAccountService
             return "Trenutna lozinka nije tačna";
 
         await _users.UpdatePasswordAsync(userId, BCrypt.Net.BCrypt.HashPassword(newPassword));
-        await _sessions.RevokeAllAsync(userId, exceptToken: currentToken);   // ostali uredjaji van
+        await _sessions.RevokeAllAsync(userId, exceptToken: currentToken);  
         return null;
     }
 

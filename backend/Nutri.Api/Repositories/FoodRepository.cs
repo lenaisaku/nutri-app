@@ -97,7 +97,7 @@ public class FoodRepository : IFoodRepository
               coalesce([(f)-[r:CONTAINS]->(:Nutrient {name:'Protein'}) | r.amountPer100g][0], 0) AS protein,
               coalesce([(f)-[r:CONTAINS]->(:Nutrient {name:'Ugljeni hidrati'}) | r.amountPer100g][0], 0) AS carbs,
               coalesce([(f)-[r:CONTAINS]->(:Nutrient {name:'Masti'}) | r.amountPer100g][0], 0) AS fat,
-              coalesce([(f)-[r:CONTAINS]->(:Nutrient {name:'Vlakna'}) | r.amountPer100g][0], 0) AS fiber",
+              coalesce([(f)-[r:CONTAINS]->(:Nutrient {name:'Vlakna'}) | r.amountPer100g][0], 0) AS fiber, f.imageUrl AS image",
                 new { id });
             var r = (await cursor.ToListAsync()).FirstOrDefault();
             if (r is null) return null;
@@ -106,7 +106,7 @@ public class FoodRepository : IFoodRepository
                 r["category"] as string,
                 Convert.ToDouble(r["protein"]), Convert.ToDouble(r["carbs"]),
                 Convert.ToDouble(r["fat"]), Convert.ToDouble(r["fiber"]),
-                r["allergens"].As<List<string>>());
+                r["allergens"].As<List<string>>(), r["image"] as string);
         });
     }
 

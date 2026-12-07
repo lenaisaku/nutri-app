@@ -40,7 +40,7 @@ public class AuditService : IAuditService
         return entries.Select(e =>
         {
             var d = e.Values.ToDictionary(v => v.Name.ToString(), v => v.Value.ToString());
-            var ms = long.Parse(e.Id.ToString().Split('-')[0]);   // ID streama pocinje vremenom u ms
+            var ms = long.Parse(e.Id.ToString().Split('-')[0]);   
             return new AuditEntryDto(
                 e.Id.ToString(),
                 DateTimeOffset.FromUnixTimeMilliseconds(ms),

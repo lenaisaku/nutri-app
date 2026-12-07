@@ -72,7 +72,6 @@ public class MealService : IMealService
         if (!DateOnly.TryParseExact(start, DateFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out var any))
             return (null, "Datum nije u formatu yyyy-MM-dd.");
 
-        // uvek vraca ponedeljak-nedelja, bez obzira koji dan je prosledjen
         var monday = any.AddDays(-(((int)any.DayOfWeek + 6) % 7));
         var dates = Enumerable.Range(0, 7).Select(i => Format(monday.AddDays(i))).ToList();
         return (await _meals.GetRangeStatsAsync(userId, dates), null);
