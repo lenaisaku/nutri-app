@@ -72,7 +72,7 @@ const [safeFor, setSafeFor] = useState([])
                 rid = res.id
             }
 
-            // Sačuvaj izabranu sliku i za novi i za postojeći recept.
+            
             if (file) await api.uploadRecipeImage(rid, file)
 
             nav(`/recipes/${rid}`)

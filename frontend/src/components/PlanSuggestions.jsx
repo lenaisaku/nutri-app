@@ -18,7 +18,7 @@ export default function PlanSuggestions({ date, meals = [], onAdd }) {
   if (!plans || plans.length === 0) return null
 
   const plan = plans[Math.min(idx, plans.length - 1)]
-  const dow = ((parseISO(date).getDay() + 6) % 7) + 1          // 1 = ponedeljak
+  const dow = ((parseISO(date).getDay() + 6) % 7) + 1          
   const items = plan.items.filter(i => i.day === dow)
 
   const keyOf = i => `${date}|${i.mealType}|${i.foodId ?? i.recipeId}`

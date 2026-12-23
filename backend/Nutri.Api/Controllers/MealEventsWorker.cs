@@ -98,7 +98,7 @@ public class MealEventsWorker : BackgroundService
         }
         else if (eaten >= goal && await Once("reached"))
         {
-            await notify.SendAsync(userId, "goal", "Dnevni cilj dostignut 🎯",
+            await notify.SendAsync(userId, "goal", "Dnevni cilj dostignut",
                 $"Uneto je {Math.Round(eaten)} od {goal} kcal. Bravo!", "/meals");
         }
     }

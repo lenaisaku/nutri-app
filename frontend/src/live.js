@@ -1,8 +1,6 @@
 import { HubConnectionBuilder, HubConnectionState, LogLevel } from '@microsoft/signalr'
 
-// Jedna deljena WebSocket konekcija ka /hubs/live.
-// Konekcija se otvara kad se prvi put neko pretplati, a zatvara kad nema vise pretplatnika
-// (npr. posle odjave, kada se Navbar i stranice unmount-uju).
+
 let connection = null
 let subscribers = 0
 let stopTimer = null
@@ -33,7 +31,7 @@ export function subscribeLive(event, handler) {
     if (subscribers === 0) {
       stopTimer = setTimeout(async () => {
         await c.stop()
-        if (subscribers > 0) start(c)   // neko se u medjuvremenu pretplatio
+        if (subscribers > 0) start(c)   
       }, 500)
     }
   }

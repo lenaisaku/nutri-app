@@ -4,7 +4,7 @@ public static class Roles
 {
     public const string User = "User";
     public const string Nutritionist = "Nutritionist";
-    public const string PendingNutritionist = "PendingNutritionist";   // ceka odobrenje
+    public const string PendingNutritionist = "PendingNutritionist";   
     public const string Admin = "Admin";
     public const string Staff = "Admin,Nutritionist";   
 

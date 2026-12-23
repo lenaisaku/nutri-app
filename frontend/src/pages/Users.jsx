@@ -22,7 +22,7 @@ export default function Users() {
   const load = useCallback(async () => {
     try {
       const res = await api.users(q, role, page, PAGE_SIZE)
-      if (res.items.length === 0 && page > 1) setPage(p => p - 1)   // obrisan poslednji na strani
+      if (res.items.length === 0 && page > 1) setPage(p => p - 1)   
       else setData(res)
       const req = await api.users('', 'PendingNutritionist', 1, 50)
       setPending(req.items)

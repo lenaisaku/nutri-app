@@ -20,7 +20,7 @@ public class PlanService : IPlanService
     {
         var author = await _plans.GetAuthorIdAsync(id);
         var allowed = author == userId || await _plans.IsAssignedAsync(id, userId);
-        if (!allowed) return (null, Err.NotFound);   // ne odajemo da plan postoji
+        if (!allowed) return (null, Err.NotFound);   
 
         var plan = await _plans.GetAsync(id);
         return plan is null ? (null, Err.NotFound) : (plan, null);

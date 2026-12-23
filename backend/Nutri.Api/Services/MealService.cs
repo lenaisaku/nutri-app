@@ -8,7 +8,7 @@ public class MealService : IMealService
 {
     private static readonly string[] MealTypes = { "breakfast", "lunch", "dinner", "snack" };
     private const string DateFormat = "yyyy-MM-dd";
-    private const int MaxDaysBack = 120;   // isto kao TTL u Redisu
+    private const int MaxDaysBack = 120;   
 
     private readonly IMealRepository _meals;
     private readonly IFoodRepository _foods;

@@ -12,10 +12,10 @@ public class User
     public double? HeightCm { get; set; }
     public double? WeightKg { get; set; }
     public int? BirthYear { get; set; }
-    public string? Gender { get; set; }          // M / F / O
-    public string? ActivityLevel { get; set; }   // low / medium / high
+    public string? Gender { get; set; }          
+    public string? ActivityLevel { get; set; }   
     public int? DailyCalorieGoal { get; set; }
 
     public bool Blocked { get; set; }
-    public string? Credentials { get; set; }   // kvalifikacije nutricioniste 
+    public string? Credentials { get; set; }   
 }

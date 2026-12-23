@@ -20,7 +20,7 @@ export default function ConfirmEmail() {
     api.confirmEmail(token)
       .then(() => {
         setState({ status: 'ok', text: 'Email adresa je uspešno promenjena.' })
-        api.me().then(setUser).catch(() => {})   // osvezi prikaz ako je korisnik prijavljen
+        api.me().then(setUser).catch(() => {})   
       })
       .catch(err => setState({ status: 'error', text: err.message }))
   }, [params, setUser])

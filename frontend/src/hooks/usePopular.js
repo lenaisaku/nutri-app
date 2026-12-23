@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { api } from '../api'
 import { subscribeLive } from '../live'
 
-// Rang lista namirnica: pocetno stanje preko REST-a, a azuriranja stizu preko socket-a.
 export function usePopular(top = 10) {
   const [items, setItems] = useState([])
 

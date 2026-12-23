@@ -73,13 +73,12 @@ deleteLookup: (kind, name) => req(`/api/codebooks/${kind}/${encodeURIComponent(n
   addMeal: data => req('/api/meals', 'POST', data),
   deleteMeal: (date, id) => req(`/api/meals/${date}/${encodeURIComponent(id)}`, 'DELETE'),
 
-  // slične namirnice
 similar: id => req(`/api/foods/${id}/similar`),
 similarSuggestions: id => req(`/api/foods/${id}/similar/suggestions`),
 linkSimilar: (id, otherId, score) => req(`/api/foods/${id}/similar`, 'PUT', { otherId, score }),
 unlinkSimilar: (id, otherId) => req(`/api/foods/${id}/similar/${otherId}`, 'DELETE'),
 
-// recepti
+
 recipes: (q = '', mine = false, safeOnly = false, page = 1, pageSize = 9, goal = '') =>
   req(`/api/recipes?q=${encodeURIComponent(q)}&mine=${mine}&safeOnly=${safeOnly}&page=${page}&pageSize=${pageSize}&goal=${encodeURIComponent(goal)}`),
 recipe: id => req(`/api/recipes/${id}`),
@@ -125,15 +124,13 @@ notifications: () => req('/api/notifications'),
 markNotificationsRead: () => req('/api/notifications/read', 'POST'),
 clearNotifications: () => req('/api/notifications', 'DELETE'),
 
-//messageClient: (id, text) => req(`/api/messages/to-client/${id}`, 'POST', { text }),
-//messageAdvisor: text => req('/api/messages/to-advisor', 'POST', { text }),
 
 sessions: () => req('/api/admin/monitor/sessions'),
 revokeSessions: userId => req(`/api/admin/monitor/sessions/${userId}`, 'DELETE'),
 eventMonitor: () => req('/api/admin/monitor/events'),
 announce: (title, body, role) => req('/api/admin/announcements', 'POST', { title, body, role }),
 
-//replyTo: (userId, text) => req(`/api/messages/reply/${userId}`, 'POST', { text }),
+
 
 chatPartners: () => req('/api/chat/partners'),
 chatUnread: () => req('/api/chat/unread'),

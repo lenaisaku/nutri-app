@@ -100,7 +100,7 @@ export default function Foods() {
       if (editId) await api.updateFood(editId, payload)
       else foodId = (await api.createFood(payload)).id
       if (file) await api.uploadFoodImage(foodId, file)
-      //else await api.createFood(payload)
+      
       setMsg({ type: 'ok', text: editId ? 'Namirnica je izmenjena.' : 'Namirnica je dodata.' })
       reset()
       load()

@@ -13,7 +13,6 @@ public class AllergyController : ControllerBase
     private readonly IAllergyService _allergy;
     public AllergyController(IAllergyService allergy) => _allergy = allergy;
 
-    // GET api/foods/{foodId}/allergy-check
     [HttpGet("{foodId}/allergy-check")]
     public async Task<IActionResult> Check(string foodId) =>
         Ok(await _allergy.CheckAsync(User.GetUserId(), foodId));

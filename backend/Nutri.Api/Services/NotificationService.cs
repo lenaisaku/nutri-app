@@ -42,7 +42,7 @@ public class NotificationService : INotificationService
     public async Task<NotificationsDto> GetAsync(string userId)
     {
         var raw = await _db.ListRangeAsync(ListKey(userId), 0, Max - 1);
-        var readAt = (long)await _db.StringGetAsync(ReadKey(userId));   // null = 0
+        var readAt = (long)await _db.StringGetAsync(ReadKey(userId));   
 
         var items = raw
             .Select(r => JsonSerializer.Deserialize<NotificationDto>(r.ToString(), JsonOpts.Web)!)

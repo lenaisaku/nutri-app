@@ -38,7 +38,7 @@ public class MonitorService : IMonitorService
                     f.GetValueOrDefault("userId", ""), f.GetValueOrDefault("date", ""), f.GetValueOrDefault("foodId", "")));
             }
         }
-        catch (RedisServerException) { /* stream jos ne postoji */ }
+        catch (RedisServerException) { }
 
         return new EventMonitorDto(length, groups,
             (long)await _db.StringGetAsync("mon:events:processed"),

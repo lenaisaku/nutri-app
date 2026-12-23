@@ -3,8 +3,6 @@ using StackExchange.Redis;
 
 namespace Nutri.Api.Repositories;
 
-// Sorted set: clan = foodId, score = koliko puta je namirnica uneta u obrok.
-// Hash cuva nazive da rang lista ne mora da ide u Neo4j.
 public class RedisPopularityRepository : IPopularityRepository
 {
     private const string ZKey = "popular:foods";

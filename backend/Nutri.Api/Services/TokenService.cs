@@ -22,7 +22,7 @@ public class TokenService : ITokenService
 
     public async Task<string?> ConsumeAsync(string purpose, string token)
     {
-        var value = await _db.StringGetDeleteAsync(Key(purpose, token));   // atomicno GETDEL
+        var value = await _db.StringGetDeleteAsync(Key(purpose, token)); 
         return value.IsNullOrEmpty ? null : value.ToString();
     }
 
